@@ -33,6 +33,10 @@ fi
 # Hanya root dan PHP di container (www-data, gid 82 di image alpine) yang boleh membacanya.
 chown root:82 app/config.local.php
 chmod 640 app/config.local.php
+# Gambar tampilan aplikasi dari CMS: satu-satunya folder yang boleh ditulisi PHP di container.
+mkdir -p public/shots
+chown 82:82 public/shots
+chmod 755 public/shots
 
 log "build image"
 $COMPOSE build
@@ -58,5 +62,7 @@ check /admin/login.php 200 || ok=0
 check /app/config.local.php 404 || ok=0
 check /database/portal_apps.sql 404 || ok=0
 check /.git/HEAD 403 || ok=0
+check /shots/ 403 || ok=0
+check /shots/.gitignore 403 || ok=0
 [ "$ok" = 1 ] || { echo "GAGAL: ada cek yang tidak sesuai"; exit 1; }
 echo "selesai: $(git log --oneline -1)"

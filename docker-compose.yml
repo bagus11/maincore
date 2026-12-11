@@ -17,11 +17,14 @@ services:
     tmpfs:
       - /tmp
     volumes:
-      # Read-only, and only the folders PHP needs: the application never writes to its own files,
+      # Read-only, and only the folders PHP needs: the application never writes to its own code,
       # and .git never enters the container. Sessions live in /tmp above.
       - ./app:/var/www/html/app:ro
       - ./database:/var/www/html/database:ro
       - ./public:/var/www/html/public:ro
+      # The one place PHP may write: pictures of the applications, uploaded from the CMS. nginx
+      # only ever serves these as files; nothing in here is run.
+      - ./public/shots:/var/www/html/public/shots
     security_opt:
       - no-new-privileges:true
     cap_drop:

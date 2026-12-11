@@ -395,8 +395,9 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 
 .net-hub {
   justify-self: end;
-  width: min(360px, 100%);
+  width: min(400px, 100%);
   display: grid;
+  overflow: hidden;
   border: 1px solid var(--rule-2);
   border-radius: 16px;
   background: var(--card);
@@ -414,6 +415,16 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 .net-info small { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--acc-text); overflow-wrap: anywhere; }
 .net-info p { margin-top: 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 14px; line-height: 22px; color: var(--muted); }
 .net-info .btn { margin-top: 14px; }
+
+/* The application's own screen behind its panel: clear at the top, gone into the card lower down
+   where the text is. */
+.net-info { position: relative; }
+.net-info > * { position: relative; }
+.net-info.has-shot { padding-top: 132px; }
+.net-info > .net-shot { position: absolute; left: 0; top: 0; width: 100%; height: 200px; object-fit: cover; object-position: center; opacity: .9; -webkit-mask-image: linear-gradient(#000 0, #000 45%, transparent 100%); mask-image: linear-gradient(#000 0, #000 45%, transparent 100%); transform: scale(1.06); transition: transform 1.4s var(--ease-expo); }
+.net-info.is-active > .net-shot { transform: none; }
+.net-info.has-shot .net-info-icon { box-shadow: 0 0 0 4px var(--card), 0 10px 24px -8px #000; }
+.net-info.has-shot .net-step { padding: 4px 9px; border: 1px solid var(--rule-2); border-radius: 999px; background: var(--card); }
 
 /* From the panel to the rail, with a packet running along it. */
 .net-link { position: relative; height: 1px; background: var(--rule-2); }

@@ -25,9 +25,17 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_check();
         [$app, $errors] = app_validate($_POST);
+        if ($id !== null) $app['id'] = $id;
+        [$shot_type, $shot_error] = app_shot_check($_FILES['shot'] ?? null);
+        if ($shot_error) $errors['shot'] = $shot_error;
         if (!$errors) {
-            app_save($app, $id, $user['nik']);
-            flash($app['name'] . ($id === null ? ' ditambahkan.' : ' disimpan.'));
+            $saved = app_save($app, $id, $user['nik']);
+            $stored = true;
+            if ($shot_type) $stored = app_shot_store($saved, $_FILES['shot'], $shot_type);
+            elseif (!empty($_POST['shot_remove'])) app_shot_remove($saved);
+
+            if ($stored) flash($app['name'] . ($id === null ? ' ditambahkan.' : ' disimpan.'));
+            else flash($app['name'] . ' tersimpan, tetapi gambarnya tidak bisa disimpan di server.', 'error');
             redirect('index.php');
         }
     }
@@ -62,7 +70,7 @@ cms_head($title, $user);
     <?= note('Belum tersimpan. Periksa isian yang ditandai.', 'error') ?>
 
 <?php endif ?>
-    <form class="form cms-form" method="post" novalidate>
+    <form class="form cms-form" method="post" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
       <div class="form-row">
@@ -107,6 +115,25 @@ cms_head($title, $user);
         <?= $field_error('icon') ?>
 
       </fieldset>
+
+      <div class="field">
+        <label for="app-shot">Gambar tampilan <span>opsional</span></label>
+        <div class="shot-field">
+<?php $shot = app_shot($app); ?>
+<?php if ($shot): ?>
+          <img class="shot-now" src="../<?= e($shot) ?>" alt="Gambar tampilan saat ini">
+<?php endif ?>
+          <div class="shot-pick">
+            <input id="app-shot" name="shot" type="file" accept="image/jpeg,image/png,image/webp"<?= $invalid('shot') ?>>
+            <p class="field-hint">Tangkapan layar aplikasi, jadi latar panelnya di portal. JPG, PNG, atau WebP, paling besar 2 MB.</p>
+<?php if ($shot): ?>
+            <label class="shot-remove"><input type="checkbox" name="shot_remove" value="1"> Hapus gambar ini</label>
+<?php endif ?>
+          </div>
+        </div>
+        <?= $field_error('shot') ?>
+
+      </div>
 
       <div class="checks-row">
         <label class="check">

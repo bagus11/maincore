@@ -79,6 +79,17 @@
 .cms-form textarea.input { min-height: 76px; }
 .field label span, .field legend span { margin-left: 6px; color: var(--faint); }
 .field-error { font-size: 13px; line-height: 19px; color: var(--bad); }
+.field-hint { font-size: 13px; line-height: 19px; color: var(--muted); }
+
+.shot-field { padding: 14px; display: flex; align-items: center; gap: 18px; border: 1px dashed var(--rule-2); border-radius: var(--r-sm); background: var(--card); }
+.shot-now { width: 200px; aspect-ratio: 16 / 10; flex: none; object-fit: cover; object-position: left top; border: 1px solid var(--rule-2); border-radius: var(--r-sm); }
+.shot-pick { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.shot-pick input[type="file"] { max-width: 100%; font: inherit; font-size: 14px; color: var(--side-text); }
+.shot-pick input[type="file"]::file-selector-button { height: 36px; margin-right: 12px; padding: 0 14px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--card-2); color: var(--text); font: inherit; font-weight: 500; cursor: pointer; }
+.shot-pick input[type="file"][aria-invalid="true"]::file-selector-button { border-color: var(--bad); }
+.shot-remove { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--side-text); cursor: pointer; }
+.shot-remove input { accent-color: var(--bad); }
+@media (max-width: 640px) { .shot-field { flex-direction: column; align-items: stretch; } .shot-now { width: 100%; } }
 .input[aria-invalid="true"] { border-color: var(--bad); }
 fieldset.field { min-width: 0; margin: 0; padding: 0; border: none; }
 

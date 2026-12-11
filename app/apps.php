@@ -195,6 +195,59 @@ function app_save(array $app, ?int $id, int $nik): int
 function app_delete(int $id): void
 {
     db()->prepare('DELETE FROM ' . APPS_TABLE . ' WHERE id = ?')->execute([$id]);
+    app_shot_remove($id);
+}
+
+// A picture of the application's own screen, shown behind its panel on the portal. One file per
+// application in public/shots, named after the row's id; the name never comes from the upload.
+const SHOTS_DIR = __DIR__ . '/../public/shots';
+const SHOT_TYPES = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'];
+const SHOT_MAX_BYTES = 2 * 1024 * 1024;
+
+/** Address of the application's picture, from the web root, or null when it has none. */
+function app_shot(array $app): ?string
+{
+    if (empty($app['id'])) return null;
+    foreach (SHOT_TYPES as $extension) {
+        $file = SHOTS_DIR . '/' . (int) $app['id'] . '.' . $extension;
+        if (is_file($file)) return 'shots/' . (int) $app['id'] . '.' . $extension . '?v=' . filemtime($file);
+    }
+    return null;
+}
+
+/** Looks at an uploaded picture. Returns [extension or null when nothing was sent, error or null]. */
+function app_shot_check(?array $upload): array
+{
+    $too_big = 'Gambar paling besar 2 MB.';
+    if (!$upload || !isset($upload['error']) || is_array($upload['error']) || $upload['error'] === UPLOAD_ERR_NO_FILE) return [null, null];
+    if ($upload['error'] === UPLOAD_ERR_INI_SIZE || $upload['error'] === UPLOAD_ERR_FORM_SIZE) return [null, $too_big];
+    if ($upload['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'])) return [null, 'Gambar gagal diunggah. Coba lagi.'];
+    if ($upload['size'] > SHOT_MAX_BYTES) return [null, $too_big];
+
+    $info = @getimagesize($upload['tmp_name']);
+    if (!$info || !isset(SHOT_TYPES[$info[2]])) return [null, 'Gambar harus berupa JPG, PNG, atau WebP.'];
+    if ($info[0] < 320 || $info[1] < 200) return [null, 'Gambar terlalu kecil. Paling kecil 320 × 200 piksel.'];
+    if ($info[0] > 6000 || $info[1] > 6000) return [null, 'Gambar terlalu besar. Paling besar 6000 piksel per sisi.'];
+
+    return [SHOT_TYPES[$info[2]], null];
+}
+
+function app_shot_store(int $id, array $upload, string $extension): bool
+{
+    $target = SHOTS_DIR . '/' . $id . '.' . $extension;
+    if (!is_dir(SHOTS_DIR) || !is_writable(SHOTS_DIR) || !move_uploaded_file($upload['tmp_name'], $target . '.new')) return false;
+    app_shot_remove($id);
+    rename($target . '.new', $target);
+    @chmod($target, 0644);
+    return true;
+}
+
+function app_shot_remove(int $id): void
+{
+    foreach (SHOT_TYPES as $extension) {
+        $file = SHOTS_DIR . '/' . $id . '.' . $extension;
+        if (is_file($file)) @unlink($file);
+    }
 }
 
 /** Flips "is_active" or "show_in_quick". */

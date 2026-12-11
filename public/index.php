@@ -108,7 +108,11 @@ security_headers();
         <div class="net" data-net>
           <div class="net-hub">
 <?php foreach ($apps as $index => $app): ?>
-            <article class="net-info<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>">
+<?php $shot = app_shot($app); ?>
+            <article class="net-info<?= $shot ? ' has-shot' : '' ?><?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>">
+<?php if ($shot): ?>
+              <img class="net-shot" src="<?= e($shot) ?>" alt="" loading="lazy" decoding="async">
+<?php endif ?>
               <span class="net-info-top"><span class="net-info-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span><span class="net-step"><b><?= sprintf('%02d', $index + 1) ?></b> / <?= sprintf('%02d', $count) ?></span></span>
               <h3><?= e($app['name']) ?></h3>
               <small><?= e(app_host($app['url'])) ?></small>
