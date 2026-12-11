@@ -1,0 +1,43 @@
+# The portal as its own pair of containers, like the other applications on the ICT host.
+# The host's nginx forwards https://ict.pralon.com/ to 127.0.0.1:${PORTAL_PORT}.
+networks:
+  default:
+    name: shared_network
+    external: true
+
+services:
+
+  portal_php:
+    build:
+      context: docker/php
+    image: ict-portal-php
+    container_name: ict-portal-php
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      # Read-only, and only the folders PHP needs: the application never writes to its own files,
+      # and .git never enters the container. Sessions live in /tmp above.
+      - ./app:/var/www/html/app:ro
+      - ./database:/var/www/html/database:ro
+      - ./public:/var/www/html/public:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  portal_nginx:
+    image: nginx:1.25-alpine
+    container_name: ict-portal-nginx
+    restart: unless-stopped
+    ports:
+      # Bound to the host itself only; the outside world comes in through the host's nginx.
+      - "127.0.0.1:${PORTAL_PORT:-8089}:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    environment:
+      - PHP_HOST=portal_php
+    depends_on:
+      - portal_php

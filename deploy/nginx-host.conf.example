@@ -1,0 +1,54 @@
+# For the host nginx on 192.168.1.9: /etc/nginx/pralon-locations.conf, which both the public
+# server (ict.pralon.com) and the internal one (192.168.1.9) include.
+#
+# It replaces the last block of that file:
+#
+#     # ── Maincore / root ──
+#     location / {
+#         try_files $uri $uri/ =404;
+#     }
+#
+# Everything else in the file stays as it is, including "location = /monitor/status.json" and the
+# "root /var/www/html/maincore;" line of the two server blocks (status.json is still read from there).
+#
+# After editing:  sudo nginx -t && sudo systemctl reload nginx
+
+# ── Dotfiles: never served ────────────────────────────────────────
+# Without this, https://ict.pralon.com/.git/HEAD answers 200 and the whole repository can be copied.
+location ~ /\.(?!well-known) {
+    deny all;
+}
+
+# ── Portal CMS (Docker :8089) ─────────────────────────────────────
+# Only for computers that reach this host directly on the office network, i.e. through
+# https://192.168.1.9/admin/. Requests that come in through ict.pralon.com all arrive from the
+# gateway 192.168.1.1, whether they started in the office or on the internet, so the gateway is
+# refused: nginx cannot tell those two apart.
+location ^~ /admin/ {
+    deny  192.168.1.1;
+    allow 192.168.0.0/16;
+    allow 127.0.0.1;
+    deny  all;
+
+    proxy_pass http://127.0.0.1:8089;
+
+    proxy_set_header Host               $host;
+    proxy_set_header X-Real-IP          $remote_addr;
+    proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto  $scheme;
+}
+
+location = /admin {
+    return 301 /admin/;
+}
+
+# ── Portal / root (Docker :8089) ──────────────────────────────────
+# The applications above keep their own "^~" blocks; this one only gets what is left.
+location / {
+    proxy_pass http://127.0.0.1:8089;
+
+    proxy_set_header Host               $host;
+    proxy_set_header X-Real-IP          $remote_addr;
+    proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto  $scheme;
+}

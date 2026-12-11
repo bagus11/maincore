@@ -1,0 +1,5 @@
+# Database credentials and other per-server settings.
+app/config.local.php
+
+# SSH access to the ICT host. Developer machine only.
+deploy/server.local

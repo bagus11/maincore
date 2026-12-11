@@ -1,0 +1,140 @@
+/* CMS pages. Loaded after portal.css and built from the same tokens and parts. */
+
+.cms-actions { margin-left: auto; }
+.cms-actions form { display: flex; }
+.cms-who { margin-right: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.cms-who b { font-size: 14px; line-height: 18px; font-weight: 500; }
+.cms-who small { font-family: var(--font-mono); font-size: 11px; line-height: 14px; letter-spacing: normal; color: var(--muted); }
+
+/* Message box: the bar on its left takes the colour of the news. */
+.cms-note { margin: 0 0 24px; flex-direction: row; align-items: flex-start; gap: 10px; color: var(--text); }
+.cms-note .icon { width: 16px; height: 16px; margin-top: 3px; color: var(--muted); }
+.cms-note::before { background: var(--muted); }
+.cms-note--ok::before { background: var(--ok); }
+.cms-note--ok .icon { color: var(--ok); }
+.cms-note--error::before { background: var(--acc); }
+.cms-note--error .icon { color: var(--acc-text); }
+
+/* Login */
+.cms-login .hero-copy { grid-column: 1 / span 7; }
+.login-panel { grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 32px; }
+.login-panel > * { animation: rise .7s var(--ease-out) both; }
+.login-panel > .form { animation-delay: .15s; }
+.login-panel > .login-help { animation-delay: .3s; }
+.login-panel .cms-note { margin: 0; }
+.login-title { display: flex; flex-direction: column; gap: 10px; }
+.login-title h1 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -.03em; }
+.login-title p { font-size: 14px; line-height: 20px; color: var(--muted); }
+.login-panel .btn { align-self: stretch; height: 52px; font-size: 15px; }
+.btn-key { font-family: var(--font-mono); font-size: 12px; font-weight: 500; opacity: .7; }
+.login-help { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 19px; color: var(--muted); }
+.login-help strong { color: var(--text); font-weight: 400; white-space: nowrap; }
+.hero-foot a { color: var(--muted); transition: color .2s; }
+.hero-foot a:hover { color: var(--acc-text); }
+
+.password { position: relative; }
+.password .input { padding-right: 44px; }
+.password-eye { position: absolute; right: -10px; top: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: none; background: transparent; color: var(--muted); cursor: pointer; }
+.password-eye:hover { color: var(--text); }
+
+/* Pages after sign-in */
+.cms { padding: 56px 0 96px; }
+.cms-head { margin-bottom: 32px; }
+.cms-head .cap a:hover b { text-decoration: underline; }
+.cms-count { margin-bottom: 12px; }
+
+.cms-setup { max-width: 640px; padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.cms-setup h2 { font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -.03em; }
+.cms-setup p:not(.cap) { font-size: 15px; line-height: 24px; color: var(--side-text); }
+.cms-setup code { font-family: var(--font-mono); font-size: 13px; letter-spacing: normal; color: var(--text); }
+.cms-setup .btn { margin-top: 10px; }
+
+.cms-row { min-height: 72px; padding: 14px 18px; display: grid; grid-template-columns: 28px 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; transition: background .2s; }
+.cms-row + .cms-row { border-top: 1px solid var(--rule); }
+.cms-row:hover { background: var(--card-2); }
+.cms-num { color: var(--acc-text); }
+.cms-name { min-width: 0; display: flex; flex-direction: column; }
+.cms-name b { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cms-name small { font-family: var(--font-mono); font-size: 11px; line-height: 16px; letter-spacing: normal; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cms-row.is-off .cms-name, .cms-row.is-off .system-icon, .cms-row.is-off .cms-num { opacity: .45; }
+.cms-row-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.cms-buttons { margin-left: 8px; display: flex; gap: 6px; }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.icon-btn:disabled:hover { color: var(--muted); border-color: var(--rule); }
+.icon-btn--danger:hover { color: var(--acc-text); border-color: var(--acc); background: var(--acc-soft); }
+
+/* A switch written as a chip: the square lights up when it is on. */
+.chip { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule-2); border-radius: 2px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .2s, border-color .2s; }
+.chip i { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--faint); }
+.chip.is-on { color: var(--text); }
+.chip.is-on i { border-color: var(--ok); background: var(--ok); }
+.chip:hover { border-color: var(--acc); color: var(--acc-text); }
+
+.cms-hint { max-width: 760px; margin-top: 20px; font-size: 13px; line-height: 21px; color: var(--muted); }
+.cms-hint b { font-weight: 500; color: var(--side-text); }
+
+/* Add and edit form */
+.cms-form { max-width: 880px; }
+.cms-form textarea.input { min-height: 76px; }
+.field label span, .field legend span { margin-left: 6px; color: var(--faint); }
+.field-error { font-size: 13px; line-height: 19px; color: var(--acc-text); }
+.input[aria-invalid="true"] { border-bottom-color: var(--acc); }
+fieldset.field { min-width: 0; margin: 0; padding: 0; border: none; }
+
+.field legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.icon-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.icon-picker label { position: relative; cursor: pointer; }
+.icon-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.icon-picker label > span { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 2px; color: var(--muted); transition: color .2s, border-color .2s, background .2s; }
+.icon-picker .icon { width: 20px; height: 20px; }
+.icon-picker label:hover > span { color: var(--text); border-color: var(--faint); }
+.icon-picker input:checked + span { color: var(--acc-text); border-color: var(--acc); background: var(--acc-soft); }
+.icon-picker input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+.checks-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.check { position: relative; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--rule-2); border-radius: 2px; background: var(--card); cursor: pointer; transition: border-color .2s; }
+.check:hover { border-color: var(--faint); }
+.check input { position: absolute; opacity: 0; }
+.check i { position: relative; width: 18px; height: 18px; flex: none; margin-top: 2px; border: 1px solid var(--faint); border-radius: 2px; transition: background .2s, border-color .2s; }
+.check i::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--on-acc); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .2s var(--ease-out); }
+.check input:checked + i { background: var(--acc-fill); border-color: var(--acc-fill); }
+.check input:checked + i::after { transform: rotate(45deg) scale(1); }
+.check input:focus-visible + i { outline: 2px solid var(--acc); outline-offset: 2px; }
+.check span { display: flex; flex-direction: column; gap: 2px; }
+.check b { font-size: 14px; line-height: 20px; font-weight: 500; }
+.check small { font-size: 13px; line-height: 19px; color: var(--muted); }
+
+.form-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.cms-form .form-actions .btn { min-width: 0; }
+.cms-form .form-actions .btn--primary { min-width: 200px; }
+
+@media (max-width: 1279px) {
+  .login-panel { grid-column: 8 / span 5; }
+}
+
+@media (max-width: 1023px) {
+  .cms-login .hero-word { font-size: 60px; }
+  .login-panel { width: 100%; max-width: 480px; gap: 28px; }
+  .cms { padding: 40px 0 72px; }
+  .cms-row { grid-template-columns: 28px 40px minmax(0, 1fr); }
+  .cms-row-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .cms-buttons { margin-left: auto; }
+}
+
+@media (max-width: 640px) {
+  .cms-who { display: none; }
+  .cms-actions .btn span { display: none; }
+  .cms-actions .btn { width: 36px; padding: 0; justify-content: center; }
+  .checks-row { grid-template-columns: 1fr; }
+  .cms-form .form-actions .btn { flex: 1; }
+}
