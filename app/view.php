@@ -8,6 +8,13 @@ function e(string|int|null $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Address of a CSS or JS file with its last-change time attached, so browsers drop the old copy after a release. */
+function asset(string $path, string $prefix = ''): string
+{
+    $time = @filemtime(APP_DIR . '/../public/' . $path);
+    return e($prefix . $path . ($time ? '?v=' . $time : ''));
+}
+
 function icon(string $name, string $class = 'icon'): string
 {
     return '<svg class="' . e($class) . '" aria-hidden="true"><use href="#i-' . e($name) . '" /></svg>';
@@ -144,8 +151,8 @@ function cms_head(string $title, ?array $user = null): void
 
   <?= fonts() ?>
 
-  <link href="../assets/css/portal.css" rel="stylesheet">
-  <link href="../assets/css/cms.css" rel="stylesheet">
+  <link href="<?= asset('assets/css/portal.css', '../') ?>" rel="stylesheet">
+  <link href="<?= asset('assets/css/cms.css', '../') ?>" rel="stylesheet">
 </head>
 
 <body>
@@ -181,7 +188,7 @@ function cms_foot(): void
 {
     ?>
 
-  <script src="../assets/js/portal.js"></script>
+  <script src="<?= asset('assets/js/portal.js', '../') ?>"></script>
 </body>
 
 </html>

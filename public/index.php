@@ -27,7 +27,7 @@ security_headers();
 
   <?= fonts() ?>
 
-  <link href="assets/css/portal.css" rel="stylesheet">
+  <link href="<?= asset('assets/css/portal.css') ?>" rel="stylesheet">
 </head>
 
 <body>
@@ -433,7 +433,7 @@ security_headers();
     </div>
   </footer>
 
-  <script src="assets/js/portal.js"></script>
+  <script src="<?= asset('assets/js/portal.js') ?>"></script>
 
 </body>
 
