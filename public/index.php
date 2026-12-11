@@ -18,7 +18,7 @@ security_headers();
   <title>ICT Pralon - Portal Sistem Internal</title>
   <meta name="description" content="Portal internal Departemen ICT Pralon — Development & Support. Akses Work Order, IMS, Partner Management, Bagspace, dan Snouty.">
   <meta name="keywords" content="ICT Pralon, Work Order, IMS, Partner Management, Bagspace, Snouty, IT Support">
-  <meta name="theme-color" content="#0A0A0B">
+  <meta name="theme-color" content="#0B1018">
 
   <link href="assets/img/favicon.png" rel="icon">
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
@@ -56,7 +56,7 @@ security_headers();
           <svg class="icon icon-sun"><use href="#i-sun" /></svg>
           <svg class="icon icon-moon"><use href="#i-moon" /></svg>
         </button>
-        <a class="btn btn--primary btn--sm" href="https://ict.pralon.co.id/work-order" target="_blank" rel="noopener" aria-label="Laporkan kendala lewat Work Order">
+        <a class="btn btn--primary btn--sm" href="https://ict.pralon.com/work-order" target="_blank" rel="noopener" aria-label="Laporkan kendala lewat Work Order">
           <svg class="icon"><use href="#i-ticket" /></svg>
           <span>Laporkan Kendala</span>
         </a>
@@ -75,18 +75,25 @@ security_headers();
 
       <div class="wrap hero-main">
         <div class="hero-copy">
-          <p class="cap">Selamat datang di</p>
-          <h1 class="hero-word">ICT<br><span>Pralon</span></h1>
-          <p class="hero-lead">Satu portal untuk seluruh sistem yang dibangun dan dirawat tim Development & Support ICT Pralon.</p>
+          <p class="hero-prompt"><span class="lamp is-on"></span><span><b>ict@pralon</b>:~$ portal --open</span></p>
+          <h1 class="hero-word">Semua sistem Pralon, <span>satu jaringan.</span></h1>
+          <p class="hero-lead">Portal Departemen ICT: pintu masuk ke seluruh sistem yang dibangun dan dirawat tim Development & Support.</p>
           <div class="hero-cta">
             <a class="btn btn--primary" href="#services"><span>Lihat Sistem</span><svg class="icon"><use href="#i-arrow" /></svg></a>
             <a class="btn btn--ghost" href="#contact"><span>Hubungi ICT</span></a>
           </div>
+          <ul class="status" data-status="monitor/status.json" aria-label="Status layanan" hidden>
+            <li data-status-key="server"><span class="lamp"></span>Server</li>
+            <li data-status-key="ai"><span class="lamp"></span>Snouty</li>
+            <li data-status-key="bagspace"><span class="lamp"></span>Bagspace</li>
+            <li class="status-time" data-status-time></li>
+          </ul>
         </div>
 
         <aside class="quick card" aria-labelledby="quick-title">
           <div class="quick-head">
-            <h2 class="cap" id="quick-title">Akses cepat</h2>
+            <span class="quick-dots"><i></i><i></i><i></i></span>
+            <h2 class="cap" id="quick-title">akses-cepat</h2>
             <span class="cap"><b><?= sprintf('%02d', count($quick)) ?></b> sistem</span>
           </div>
 <?php if ($quick): ?>
@@ -131,7 +138,7 @@ security_headers();
           <a class="system card reveal" style="--d:<?= ($index % 3) * 0.06 ?>s" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
             <div class="system-top">
               <span class="system-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
-              <span class="cap"><?= sprintf('%02d', $index + 1) ?></span>
+              <span class="cap">SYS-<?= sprintf('%02d', $index + 1) ?></span>
             </div>
             <h3><?= e($app['name']) ?></h3>
             <small class="system-host"><?= e(app_host($app['url'])) ?></small>
@@ -211,7 +218,7 @@ security_headers();
             <article class="cell">
               <svg class="icon"><use href="#i-link" /></svg>
               <h3>Terintegrasi</h3>
-              <p>Semua sistem berada di satu domain ict.pralon.co.id, memudahkan akses tanpa banyak login berbeda.</p>
+              <p>Semua sistem berada di satu domain ict.pralon.com, memudahkan akses tanpa banyak login berbeda.</p>
             </article>
             <article class="cell">
               <svg class="icon"><use href="#i-refresh" /></svg>
@@ -245,11 +252,11 @@ security_headers();
           <div class="split-body faq reveal" style="--d:.1s">
             <details open>
               <summary><span class="cap">01</span>Bagaimana cara melaporkan kendala IT?<i class="faq-mark" aria-hidden="true"></i></summary>
-              <p>Laporkan melalui Work Order di ict.pralon.co.id/work-order. Tim Support akan menindaklanjuti tiket sesuai antrean.</p>
+              <p>Laporkan melalui Work Order di ict.pralon.com/work-order. Tim Support akan menindaklanjuti tiket sesuai antrean.</p>
             </details>
             <details>
               <summary><span class="cap">02</span>Bagaimana cara mengajukan permintaan ATK atau barang consumable?<i class="faq-mark" aria-hidden="true"></i></summary>
-              <p>Ajukan melalui IMS di ict.pralon.co.id/ims, mencakup kebutuhan seperti tinta, materai, dan alat tulis kantor.</p>
+              <p>Ajukan melalui IMS di ict.pralon.com/ims, mencakup kebutuhan seperti tinta, materai, dan alat tulis kantor.</p>
             </details>
             <details>
               <summary><span class="cap">03</span>Apa fungsi Partner Management?<i class="faq-mark" aria-hidden="true"></i></summary>

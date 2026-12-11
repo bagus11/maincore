@@ -23,8 +23,8 @@ cms_head('Masuk');
 
     <div class="wrap hero-main">
       <div class="hero-copy">
-        <p class="cap">CMS Portal</p>
-        <p class="hero-word" aria-hidden="true">ICT<br><span>Pralon</span></p>
+        <p class="hero-prompt"><span class="lamp is-on"></span><span><b>ict@pralon</b>:~$ cms --login</span></p>
+        <p class="hero-word" aria-hidden="true">Kelola daftar <span>sistem portal.</span></p>
       </div>
 
       <div class="login-panel">

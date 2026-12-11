@@ -35,12 +35,12 @@ function app_icons(): array
 function apps_defaults(): array
 {
     $rows = [
-        ['Work Order', 'Sistem tiketing IT support untuk melaporkan dan memantau penyelesaian kendala teknis.', 'https://ict.pralon.co.id/work-order', '', 'ticket', 1],
-        ['IMS', 'Manajemen barang consumable seperti tinta, materai, dan alat tulis kantor (ATK).', 'https://ict.pralon.co.id/ims', '', 'box', 1],
-        ['Partner Management', 'Pengelolaan data mitra bisnis Pralon, terbagi menjadi customer dan vendor.', 'https://ict.pralon.co.id/partner-management', '', 'people', 1],
+        ['Work Order', 'Sistem tiketing IT support untuk melaporkan dan memantau penyelesaian kendala teknis.', 'https://ict.pralon.com/work-order', '', 'ticket', 1],
+        ['IMS', 'Manajemen barang consumable seperti tinta, materai, dan alat tulis kantor (ATK).', 'https://ict.pralon.com/ims', '', 'box', 1],
+        ['Partner Management', 'Pengelolaan data mitra bisnis Pralon, terbagi menjadi customer dan vendor.', 'https://ict.pralon.com/partner-management', '', 'people', 1],
         ['Bagspace', 'Ruang kolaborasi tim untuk manajemen proyek dan video conference.', 'https://bagspace.pralon.co.id', '', 'board', 1],
         ['Snouty', 'AI pipe assistant untuk membantu kebutuhan kerja tim Pralon sehari-hari.', 'https://ai.pralon.co.id', '', 'cpu', 1],
-        ['Keamanan & Infrastruktur', 'Menjaga jaringan, server, dan keamanan sistem agar seluruh operasional berjalan stabil.', 'https://ict.pralon.co.id/work-order', 'Laporkan Kendala', 'shield', 0],
+        ['Keamanan & Infrastruktur', 'Menjaga jaringan, server, dan keamanan sistem agar seluruh operasional berjalan stabil.', 'https://ict.pralon.com/work-order', 'Laporkan Kendala', 'shield', 0],
     ];
     $apps = [];
     foreach ($rows as $index => [$name, $description, $url, $label, $icon, $quick]) {
@@ -59,7 +59,7 @@ function apps_defaults(): array
     return $apps;
 }
 
-/** "https://ict.pralon.co.id/work-order/" reads as "ict.pralon.co.id/work-order". */
+/** "https://ict.pralon.com/work-order/" reads as "ict.pralon.com/work-order". */
 function app_host(string $url): string
 {
     $parts = parse_url($url);

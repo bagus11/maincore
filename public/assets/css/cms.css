@@ -12,18 +12,19 @@
 .cms-note::before { background: var(--muted); }
 .cms-note--ok::before { background: var(--ok); }
 .cms-note--ok .icon { color: var(--ok); }
-.cms-note--error::before { background: var(--acc); }
-.cms-note--error .icon { color: var(--acc-text); }
+.cms-note--error::before { background: var(--bad); }
+.cms-note--error .icon { color: var(--bad); }
 
 /* Login */
-.cms-login .hero-copy { grid-column: 1 / span 7; }
-.login-panel { grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 32px; }
+.cms-login .hero-copy { grid-column: 1 / span 6; }
+.cms-list { overflow: hidden; }
+.login-panel { grid-column: 8 / span 5; padding: 32px; display: flex; flex-direction: column; gap: 28px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); }
 .login-panel > * { animation: rise .7s var(--ease-out) both; }
 .login-panel > .form { animation-delay: .15s; }
 .login-panel > .login-help { animation-delay: .3s; }
 .login-panel .cms-note { margin: 0; }
 .login-title { display: flex; flex-direction: column; gap: 10px; }
-.login-title h1 { font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -.03em; }
+.login-title h1 { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; }
 .login-title p { font-size: 14px; line-height: 20px; color: var(--muted); }
 .login-panel .btn { align-self: stretch; height: 52px; font-size: 15px; }
 .btn-key { font-family: var(--font-mono); font-size: 12px; font-weight: 500; opacity: .7; }
@@ -34,7 +35,7 @@
 
 .password { position: relative; }
 .password .input { padding-right: 44px; }
-.password-eye { position: absolute; right: -10px; top: 0; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: none; background: transparent; color: var(--muted); cursor: pointer; }
+.password-eye { position: absolute; right: 0; top: 0; width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border: none; background: transparent; color: var(--muted); cursor: pointer; }
 .password-eye:hover { color: var(--text); }
 
 /* Pages after sign-in */
@@ -44,7 +45,7 @@
 .cms-count { margin-bottom: 12px; }
 
 .cms-setup { max-width: 640px; padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.cms-setup h2 { font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -.03em; }
+.cms-setup h2 { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -.02em; }
 .cms-setup p:not(.cap) { font-size: 15px; line-height: 24px; color: var(--side-text); }
 .cms-setup code { font-family: var(--font-mono); font-size: 13px; letter-spacing: normal; color: var(--text); }
 .cms-setup .btn { margin-top: 10px; }
@@ -61,11 +62,11 @@
 .cms-buttons { margin-left: 8px; display: flex; gap: 6px; }
 .icon-btn:disabled { opacity: .35; cursor: default; }
 .icon-btn:disabled:hover { color: var(--muted); border-color: var(--rule); }
-.icon-btn--danger:hover { color: var(--acc-text); border-color: var(--acc); background: var(--acc-soft); }
+.icon-btn--danger:hover { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
 
 /* A switch written as a chip: the square lights up when it is on. */
-.chip { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule-2); border-radius: 2px; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .2s, border-color .2s; }
-.chip i { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--faint); }
+.chip { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: color .2s, border-color .2s; }
+.chip i { width: 8px; height: 8px; border-radius: var(--r-sm); border: 1px solid var(--faint); }
 .chip.is-on { color: var(--text); }
 .chip.is-on i { border-color: var(--ok); background: var(--ok); }
 .chip:hover { border-color: var(--acc); color: var(--acc-text); }
@@ -77,8 +78,8 @@
 .cms-form { max-width: 880px; }
 .cms-form textarea.input { min-height: 76px; }
 .field label span, .field legend span { margin-left: 6px; color: var(--faint); }
-.field-error { font-size: 13px; line-height: 19px; color: var(--acc-text); }
-.input[aria-invalid="true"] { border-bottom-color: var(--acc); }
+.field-error { font-size: 13px; line-height: 19px; color: var(--bad); }
+.input[aria-invalid="true"] { border-color: var(--bad); }
 fieldset.field { min-width: 0; margin: 0; padding: 0; border: none; }
 
 .field legend {
@@ -95,17 +96,17 @@ fieldset.field { min-width: 0; margin: 0; padding: 0; border: none; }
 .icon-picker { display: flex; flex-wrap: wrap; gap: 8px; }
 .icon-picker label { position: relative; cursor: pointer; }
 .icon-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.icon-picker label > span { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 2px; color: var(--muted); transition: color .2s, border-color .2s, background .2s; }
+.icon-picker label > span { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: var(--r-sm); color: var(--muted); transition: color .2s, border-color .2s, background .2s; }
 .icon-picker .icon { width: 20px; height: 20px; }
 .icon-picker label:hover > span { color: var(--text); border-color: var(--faint); }
 .icon-picker input:checked + span { color: var(--acc-text); border-color: var(--acc); background: var(--acc-soft); }
 .icon-picker input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 .checks-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.check { position: relative; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--rule-2); border-radius: 2px; background: var(--card); cursor: pointer; transition: border-color .2s; }
+.check { position: relative; padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--rule-2); border-radius: var(--r-sm); background: var(--card); cursor: pointer; transition: border-color .2s; }
 .check:hover { border-color: var(--faint); }
 .check input { position: absolute; opacity: 0; }
-.check i { position: relative; width: 18px; height: 18px; flex: none; margin-top: 2px; border: 1px solid var(--faint); border-radius: 2px; transition: background .2s, border-color .2s; }
+.check i { position: relative; width: 18px; height: 18px; flex: none; margin-top: 2px; border: 1px solid var(--faint); border-radius: var(--r-sm); transition: background .2s, border-color .2s; }
 .check i::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--on-acc); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .2s var(--ease-out); }
 .check input:checked + i { background: var(--acc-fill); border-color: var(--acc-fill); }
 .check input:checked + i::after { transform: rotate(45deg) scale(1); }
@@ -123,8 +124,7 @@ fieldset.field { min-width: 0; margin: 0; padding: 0; border: none; }
 }
 
 @media (max-width: 1023px) {
-  .cms-login .hero-word { font-size: 60px; }
-  .login-panel { width: 100%; max-width: 480px; gap: 28px; }
+  .login-panel { width: 100%; max-width: 480px; padding: 24px; gap: 24px; }
   .cms { padding: 40px 0 72px; }
   .cms-row { grid-template-columns: 28px 40px minmax(0, 1fr); }
   .cms-row-actions { grid-column: 1 / -1; justify-content: flex-start; }

@@ -93,7 +93,7 @@ function fonts(): string
     return <<<'HTML'
 <link href="https://fonts.googleapis.com" rel="preconnect">
   <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 HTML;
 }
 
@@ -103,21 +103,26 @@ function theme_button(): string
         . icon('sun', 'icon icon-sun') . icon('moon', 'icon icon-moon') . '</button>';
 }
 
-/** The falling-line backdrop of the hero and the login page. */
+/** The backdrop of the hero and the login page: a dotted grid, circuit traces, packets moving on them. */
 function hero_backdrop(): string
 {
-    return <<<'HTML'
-<div class="hero-bg" aria-hidden="true">
-        <div class="hero-glow"></div>
-        <div class="hero-cols">
-          <span class="hero-pulse" style="--col:1; animation-duration:8s; animation-delay:.4s"></span>
-          <span class="hero-pulse" style="--col:3; animation-duration:11s; animation-delay:2.600s"></span>
-          <span class="hero-pulse" style="--col:5; animation-duration:9s; animation-delay:5.100s"></span>
-          <span class="hero-pulse" style="--col:8; animation-duration:12s; animation-delay:1.500s"></span>
-          <span class="hero-pulse" style="--col:10; animation-duration:10s; animation-delay:7.200s"></span>
-        </div>
-      </div>
-HTML;
+    $traces = [
+        'M-20 150H250l60 60h300l60-60h550',
+        'M-20 430H170l60 60h290l60-60h240l60-60h340',
+        'M430-20v130l60 60v200l-60 60v290',
+        'M950-20v210l-60 60v260l60 60v150',
+        'M-20 610H330l60-60h370l60 60h400',
+    ];
+    $nodes = [[250, 150], [670, 150], [230, 490], [820, 430], [490, 170], [430, 430], [950, 190], [890, 510], [390, 550], [820, 610]];
+
+    $html = '<div class="hero-bg" aria-hidden="true">' . "\n        " . '<div class="hero-glow"></div>' . "\n        " . '<div class="hero-grid"></div>'
+        . "\n        " . '<svg class="hero-net" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">';
+    foreach ($traces as $d) $html .= "\n          " . '<path class="trace" d="' . $d . '" />';
+    foreach ($nodes as [$x, $y]) $html .= "\n          " . '<rect class="node" x="' . ($x - 4) . '" y="' . ($y - 4) . '" width="8" height="8" rx="2" />';
+    foreach ($traces as $i => $d) {
+        $html .= "\n          " . '<circle class="packet" r="2.5"><animateMotion dur="' . (9 + $i * 2) . 's" begin="' . ($i * 1.7) . 's" repeatCount="indefinite" path="' . $d . '" /></circle>';
+    }
+    return $html . "\n        </svg>\n      </div>\n";
 }
 
 /** Opens a CMS page: head, icons, header bar. $user is null on the login page. */
@@ -133,7 +138,7 @@ function cms_head(string $title, ?array $user = null): void
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title><?= e($title) ?> - CMS ICT Pralon</title>
-  <meta name="theme-color" content="#0A0A0B">
+  <meta name="theme-color" content="#0B1018">
   <link href="../assets/img/favicon.png" rel="icon">
   <?= theme_boot() ?>
 

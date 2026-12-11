@@ -74,7 +74,7 @@ cms_head($title, $user);
         </div>
         <div class="field">
           <label for="app-url">Alamat</label>
-          <input class="input" id="app-url" name="url" type="url" maxlength="255" placeholder="https://ict.pralon.co.id/work-order" value="<?= e($app['url']) ?>" required<?= $invalid('url') ?>>
+          <input class="input" id="app-url" name="url" type="url" maxlength="255" placeholder="https://ict.pralon.com/work-order" value="<?= e($app['url']) ?>" required<?= $invalid('url') ?>>
           <?= $field_error('url') ?>
 
         </div>

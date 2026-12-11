@@ -136,4 +136,36 @@
         })
     })
   })
+
+  // Service status, written every few seconds by the host's monitor. Shown only when it can be read.
+  var statusList = document.querySelector('[data-status]')
+  if (statusList && window.fetch) {
+    var readStatus = function () {
+      fetch(statusList.getAttribute('data-status'), { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error(response.status)
+          return response.json()
+        })
+        .then(function (data) {
+          var shown = 0
+          statusList.querySelectorAll('[data-status-key]').forEach(function (item) {
+            var value = data[item.getAttribute('data-status-key')]
+            var lamp = item.querySelector('.lamp')
+            item.hidden = value !== 'online' && value !== 'offline'
+            if (item.hidden) return
+            shown++
+            lamp.classList.toggle('is-on', value === 'online')
+            lamp.classList.toggle('is-off', value === 'offline')
+            item.title = value === 'online' ? 'Online' : 'Offline'
+          })
+          var time = statusList.querySelector('[data-status-time]')
+          var clock = /(\d{2}:\d{2}):\d{2}$/.exec(String(data.updated || ''))
+          if (time) time.textContent = clock ? 'cek ' + clock[1] : ''
+          statusList.hidden = shown === 0
+        })
+        .catch(function () { statusList.hidden = true })
+    }
+    readStatus()
+    window.setInterval(readStatus, 30000)
+  }
 })()
