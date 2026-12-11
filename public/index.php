@@ -104,23 +104,8 @@ security_headers();
         </div>
 
 <?php if ($apps): ?>
-<?php
-// The systems sit on an ellipse around the hub. Points are in percent of the map; the lines use the
-// same points on a 1000 x 500 drawing that is stretched to the map.
-$count = count($apps);
-$points = [];
-foreach ($apps as $index => $app) {
-    $angle = deg2rad(-90 + 360 / $count * ($index + ($count % 2 ? 0 : 0.5)));
-    $points[$index] = [50 + 42 * cos($angle), 50 + 40 * sin($angle)];
-}
-?>
+<?php $count = count($apps); ?>
         <div class="net" data-net>
-          <svg class="net-lines" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-<?php foreach ($points as $index => [$x, $y]): ?>
-            <line class="net-line<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>" style="--i:<?= $index ?>" pathLength="1" x1="500" y1="250" x2="<?= round($x * 10, 1) ?>" y2="<?= round($y * 5, 1) ?>" />
-<?php endforeach ?>
-          </svg>
-
           <div class="net-hub">
 <?php foreach ($apps as $index => $app): ?>
             <article class="net-info<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>">
@@ -133,16 +118,20 @@ foreach ($apps as $index => $app) {
 <?php endforeach ?>
           </div>
 
-          <ul class="net-nodes">
+          <span class="net-link" aria-hidden="true"></span>
+
+          <ol class="net-nodes">
 <?php foreach ($apps as $index => $app): ?>
-            <li style="--x:<?= round($points[$index][0], 2) ?>%; --y:<?= round($points[$index][1], 2) ?>%; --i:<?= $index ?>">
+            <li style="--i:<?= $index ?>">
               <a class="net-node<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
                 <span class="net-dot"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
-                <b><?= e($app['name']) ?></b>
+                <span class="net-name"><b><?= e($app['name']) ?></b><small><?= e(app_host($app['url'])) ?></small></span>
+                <?= icon('out') ?>
+
               </a>
             </li>
 <?php endforeach ?>
-          </ul>
+          </ol>
         </div>
 <?php else: ?>
         <p class="systems-empty">Belum ada sistem yang ditampilkan.</p>

@@ -381,53 +381,68 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 .sec-title span { color: var(--acc-text); }
 .sec-lead { max-width: 400px; font-size: 15px; line-height: 23px; color: var(--muted); }
 
-/* Systems: a map. ICT is the hub in the middle, every system is a node joined to it by a line.
-   Pointing at a node shows that system in the hub. */
-.net { position: relative; height: 560px; margin: 8px 0 24px; }
-.net-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.net-line { stroke: var(--rule-2); stroke-width: 1; transition: stroke .35s; }
-.net-line.is-active { stroke: var(--acc); stroke-width: 1.6; filter: drop-shadow(0 0 6px var(--acc)); }
+/* Systems: the lit system in a panel on the left, every system in order on the right. A line
+   joins the panel to a rail that runs down the list; the lit stretch of the rail marks the system
+   being shown. */
+.net {
+  --row: 62px;
+  --at: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+}
 
 .net-hub {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(310px, 30%);
-  translate: -50% -50%;
+  justify-self: end;
+  width: min(360px, 100%);
   display: grid;
   border: 1px solid var(--rule-2);
   border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent), 0 24px 60px -30px var(--acc), var(--shadow);
+  box-shadow: 0 24px 60px -30px var(--acc), var(--shadow);
 }
 
-.net-info { grid-area: 1 / 1; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .3s, transform .45s var(--ease-expo), visibility 0s .3s; }
+.net-info { grid-area: 1 / 1; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .3s, transform .45s var(--ease-expo), visibility 0s .3s; }
 .net-info.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .45s .1s, transform .6s var(--ease-expo) .1s; }
-.net-info-top { align-self: stretch; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
-.net-info-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--acc-fill); color: var(--on-acc); }
-.net-info-icon .icon { width: 18px; height: 18px; }
-.net-step { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); }
+.net-info-top { align-self: stretch; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.net-info-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--acc-fill); color: var(--on-acc); }
+.net-info-icon .icon { width: 20px; height: 20px; }
+.net-step { font-family: var(--font-mono); font-size: 12px; color: var(--faint); }
 .net-step b { font-weight: 500; color: var(--acc-text); }
-.net-info h3 { font-size: 19px; line-height: 25px; font-weight: 600; letter-spacing: -.02em; }
-.net-info small { font-family: var(--font-mono); font-size: 11.5px; line-height: 17px; color: var(--acc-text); overflow-wrap: anywhere; }
-.net-info p { margin-top: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 13.5px; line-height: 21px; color: var(--muted); }
-.net-info .btn { margin-top: 12px; height: 34px; padding: 0 12px; font-size: 12.5px; }
+.net-info h3 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; }
+.net-info small { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--acc-text); overflow-wrap: anywhere; }
+.net-info p { margin-top: 8px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 14px; line-height: 22px; color: var(--muted); }
+.net-info .btn { margin-top: 14px; }
 
-.net-nodes li { position: absolute; left: var(--x); top: var(--y); translate: -50% -27px; }
-.net-node { width: 168px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--side-text); }
-.net-dot { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 50%; background: var(--card); transition: border-color .3s, background .3s, color .3s, box-shadow .3s, scale .35s var(--ease-expo); }
-.net-dot .icon { width: 22px; height: 22px; }
-.net-node b { max-width: 100%; font-size: 14px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .3s; }
-.net-node.is-active { color: var(--text); }
-.net-node.is-active .net-dot { border-color: var(--acc); background: var(--acc-fill); color: var(--on-acc); box-shadow: 0 0 0 6px var(--acc-soft), 0 0 30px var(--acc); scale: 1.08; }
+/* From the panel to the rail, with a packet running along it. */
+.net-link { position: relative; height: 1px; background: var(--rule-2); }
+.net-link::after { content: ""; position: absolute; left: 0; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--acc-text); box-shadow: 0 0 8px var(--acc); animation: packet 2.4s linear infinite; }
 
-/* Arriving: the lines run out from the hub, then the nodes appear at their ends. */
-.js .net .net-hub { opacity: 0; scale: .92; transition: opacity .8s var(--ease-expo), scale .9s var(--ease-expo); }
-.js .net .net-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--ease-expo) calc(.25s + var(--i) * .07s), stroke .35s; }
-.js .net .net-nodes li { opacity: 0; scale: .6; transition: opacity .6s ease calc(.7s + var(--i) * .07s), scale .7s var(--ease-expo) calc(.7s + var(--i) * .07s); }
-.js .net.is-in .net-hub { opacity: 1; scale: 1; }
-.js .net.is-in .net-line { stroke-dashoffset: 0; }
-.js .net.is-in .net-nodes li { opacity: 1; scale: 1; }
+/* The rail, and the lit stretch of it that follows the shown system. */
+.net-nodes { position: relative; justify-self: start; width: min(440px, 100%); border-left: 1px solid var(--rule-2); }
+.net-nodes::before { content: ""; position: absolute; left: -2px; top: 0; width: 3px; height: var(--row); border-radius: 2px; background: var(--acc); box-shadow: 0 0 12px var(--acc); transform: translateY(calc(var(--at) * var(--row))); transition: transform .5s var(--ease-expo); }
+
+.net-node { position: relative; height: var(--row); padding: 0 14px 0 40px; display: grid; grid-template-columns: 42px minmax(0, 1fr) 16px; align-items: center; gap: 14px; border-radius: 0 12px 12px 0; color: var(--side-text); transition: background .3s; }
+.net-node::before { content: ""; position: absolute; left: 0; top: 50%; width: 28px; height: 1px; background: var(--rule-2); transition: background .3s; }
+.net-dot { width: 42px; height: 42px; max-height: calc(var(--row) - 10px); display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 50%; background: var(--card); transition: border-color .3s, background .3s, color .3s, box-shadow .3s; }
+.net-dot .icon { width: 19px; height: 19px; }
+.net-name { min-width: 0; display: flex; flex-direction: column; }
+.net-name b { font-size: 15px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .3s; }
+.net-name small { font-family: var(--font-mono); font-size: 11.5px; line-height: 16px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.net-node > .icon { width: 16px; height: 16px; color: var(--acc-text); opacity: 0; transform: translate(-4px, 4px); transition: opacity .25s, transform .35s var(--ease-expo); }
+
+.net-node.is-active { background: linear-gradient(90deg, var(--acc-soft), transparent); color: var(--text); }
+.net-node.is-active::before { background: var(--acc); }
+.net-node.is-active .net-dot { border-color: var(--acc); background: var(--acc-fill); color: var(--on-acc); box-shadow: 0 0 0 5px var(--acc-soft), 0 0 22px var(--acc); }
+.net-node.is-active > .icon { opacity: 1; transform: none; }
+
+/* Arriving: the panel, then the line, then the systems from the top down. */
+.js .net .net-hub { opacity: 0; transform: translateX(-24px); transition: opacity .9s var(--ease-expo), transform 1s var(--ease-expo); }
+.js .net .net-link { transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease-expo) .3s; }
+.js .net .net-nodes li { opacity: 0; transform: translateX(20px); transition: opacity .7s ease calc(.5s + var(--i) * .06s), transform .8s var(--ease-expo) calc(.5s + var(--i) * .06s); }
+.js .net.is-in .net-hub, .js .net.is-in .net-nodes li { opacity: 1; transform: none; }
+.js .net.is-in .net-link { transform: none; }
 
 /* The same tile inside the CMS list. */
 .system-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: var(--acc-soft); color: var(--acc-text); }
@@ -650,16 +665,10 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
 
   .section { padding: 72px 0; }
   .sec-head { margin-bottom: 32px; }
-  /* No room for a map: the hub on top, the systems as a grid of buttons under it. */
-  .net { height: auto; display: flex; flex-direction: column; gap: 16px; }
-  .net-lines { display: none; }
-  .net-hub { position: static; width: auto; translate: none; box-shadow: var(--shadow); }
-  .net-nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .net-nodes li { position: static; translate: none; }
-  .net-node { width: auto; height: 100%; padding: 14px 10px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); }
-  .net-node.is-active { border-color: var(--acc); }
-  .net-node.is-active .net-dot { box-shadow: none; scale: 1; }
-  .net-dot { width: 44px; height: 44px; }
+  /* One column: the panel, then the list under it. */
+  .net { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .net-hub, .net-nodes { justify-self: stretch; width: auto; }
+  .net-link { display: none; }
   .split { display: flex; flex-direction: column; align-items: stretch; }
   .cells { --cells: 1; }
   .cell + .cell { border-left: none; border-top: 1px solid var(--rule); }
@@ -675,9 +684,8 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
   .header-actions .btn span { display: none; }
   .header-actions .btn { width: 36px; padding: 0; justify-content: center; }
   .hero-cta .btn { flex: 1; gap: 12px; }
-  .net-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .net-info { padding: 22px; }
-  .net-info h3 { font-size: 22px; line-height: 28px; }
+  .net-node { padding-left: 30px; gap: 12px; }
+  .net-node::before { width: 20px; }
   .quote, .quote:nth-child(n + 4), .quote:last-child { grid-column: 1 / -1; }
   .checks li, .faq summary { grid-template-columns: 36px minmax(0, 1fr) 20px; }
   .checks li { grid-template-columns: 36px minmax(0, 1fr); }
@@ -702,7 +710,7 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
   .net-track { height: calc(100vh - var(--header-h) + var(--n) * 32vh); }
   .net-pin { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); padding: 48px 0 24px; display: flex; flex-direction: column; }
   .net-pin .sec-head { margin-bottom: 8px; }
-  .net-pin .net { flex: 1 1 0; min-height: 0; max-height: 600px; height: auto; margin: 0; }
+  .net-pin .net { flex: 1 1 0; min-height: 0; margin: 0; --row: clamp(42px, calc((100vh - var(--header-h) - 230px) / var(--n)), 62px); }
 
   /* The section's node and branch stay with the heading while it is held. */
   #services::after, #services > .wrap::before { display: none; }
@@ -749,6 +757,7 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
   }
 }
 
+@keyframes packet { from { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } to { left: 100%; opacity: 0; } }
 @keyframes bar { to { transform: scaleX(1); } }
 @keyframes hero-out { to { opacity: 0; transform: translateY(-90px) scale(.97); } }
 @keyframes backdrop-out { to { opacity: .25; transform: translateY(22%) scale(1.06); } }

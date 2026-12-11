@@ -117,6 +117,7 @@
     var current = 0
     var show = function (index) {
       current = index
+      net.style.setProperty('--at', index)
       parts.forEach(function (part) { part.classList.toggle('is-active', Number(part.getAttribute('data-i')) === index) })
     }
     var turning = null
