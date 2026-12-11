@@ -1,50 +1,6 @@
 (function () {
   'use strict'
 
-  var THEME_KEY = 'ictpralon:theme'
-  var root = document.documentElement
-
-  /* Theme: the head script picked the first one; this switches it and remembers the choice. */
-  var themeButton = document.querySelector('[data-theme-toggle]')
-
-  function applyTheme(dark) {
-    root.classList.toggle('theme-dark', dark)
-    root.classList.toggle('theme-light', !dark)
-    var meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', dark ? '#0A0A0B' : '#F5F3EE')
-    if (themeButton) themeButton.setAttribute('aria-label', dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap')
-  }
-
-  applyTheme(root.classList.contains('theme-dark'))
-
-  if (themeButton) {
-    themeButton.addEventListener('click', function () {
-      var dark = !root.classList.contains('theme-dark')
-      try {
-        window.localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
-      } catch (e) { /* the choice just is not remembered */ }
-
-      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      if (!document.startViewTransition || still) {
-        applyTheme(dark)
-        return
-      }
-
-      // The new theme opens as a circle from the button, wide enough to reach the far corner.
-      var box = themeButton.getBoundingClientRect()
-      var x = box.left + box.width / 2
-      var y = box.top + box.height / 2
-      var radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-      root.style.setProperty('--theme-x', x + 'px')
-      root.style.setProperty('--theme-y', y + 'px')
-      root.style.setProperty('--theme-r', radius + 'px')
-      root.classList.add('theme-switching')
-      document.startViewTransition(function () { applyTheme(dark) }).finished.finally(function () {
-        root.classList.remove('theme-switching')
-      })
-    })
-  }
-
   /* Mobile menu */
   var nav = document.getElementById('nav')
   var navButton = document.querySelector('[data-nav-toggle]')
@@ -136,6 +92,47 @@
         })
     })
   })
+
+  // Depth while scrolling: the hero's layers drift apart as it is left behind, and in each section
+  // the heading trails the scroll while the content runs slightly ahead of it.
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  var hero = document.querySelector('.hero')
+  var layers = []
+  if (!calm) {
+    document.querySelectorAll('.section .sec-head, .section .split-lead').forEach(function (el) { layers.push([el, 26]) })
+    document.querySelectorAll('.section .sys-list, .section .split-body, .section .cells, .section .quotes').forEach(function (el) {
+      if (!el.classList.contains('split-body') && el.closest('.split-body')) return
+      layers.push([el, -12])
+    })
+    layers.forEach(function (layer) { layer[0].setAttribute('data-depth', '') })
+
+    var queued = false
+    var drift = function () {
+      queued = false
+      var view = window.innerHeight
+      if (hero) {
+        var past = Math.min(Math.max(window.scrollY / Math.max(hero.offsetHeight, 1), 0), 1)
+        hero.style.setProperty('--hp', past.toFixed(3))
+      }
+      var wide = window.innerWidth >= 1024
+      layers.forEach(function (layer) {
+        var el = layer[0]
+        if (!wide) { el.style.translate = ''; return }
+        var box = el.getBoundingClientRect()
+        var now = parseFloat(el.dataset.shift || '0')
+        if (box.bottom - now < -200 || box.top - now > view + 200) return
+        // -1 when the element's middle is one screen above the centre, 1 when one screen below.
+        var offset = (box.top - now + box.height / 2 - view / 2) / view
+        var shift = Math.max(-1, Math.min(1, offset)) * layer[1]
+        el.dataset.shift = shift.toFixed(1)
+        el.style.translate = '0 ' + shift.toFixed(1) + 'px'
+      })
+    }
+    var ask = function () { if (!queued) { queued = true; window.requestAnimationFrame(drift) } }
+    window.addEventListener('scroll', ask, { passive: true })
+    window.addEventListener('resize', ask)
+    drift()
+  }
 
   // Service status, written every few seconds by the host's monitor. Shown only when it can be read.
   var statusList = document.querySelector('[data-status]')

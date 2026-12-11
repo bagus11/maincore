@@ -50,7 +50,7 @@ cms_head($title, $user);
   <main class="wrap cms">
     <div class="sec-head cms-head">
       <div>
-        <p class="cap"><a href="index.php"><b>CMS</b> — Sistem & Aplikasi</a></p>
+        <p class="cap"><a href="index.php">CMS · Sistem & Aplikasi</a></p>
         <h1 class="sec-title"><?= $id === null ? 'Tambah <span>aplikasi.</span>' : 'Ubah <span>' . e($app['name']) . '.</span>' ?></h1>
       </div>
     </div>
@@ -112,12 +112,12 @@ cms_head($title, $user);
         <label class="check">
           <input type="checkbox" name="is_active" value="1"<?= $app['is_active'] ? ' checked' : '' ?>>
           <i></i>
-          <span><b>Tampil di portal</b><small>Kartu muncul di bagian Sistem & Aplikasi.</small></span>
+          <span><b>Tampil di portal</b><small>Muncul di bagian Sistem & Aplikasi.</small></span>
         </label>
         <label class="check">
           <input type="checkbox" name="show_in_quick" value="1"<?= $app['show_in_quick'] ? ' checked' : '' ?>>
           <i></i>
-          <span><b>Akses cepat</b><small>Ikut di daftar bagian atas portal dan di footer.</small></span>
+          <span><b>Footer</b><small>Ikut di daftar Sistem Kami di footer.</small></span>
         </label>
       </div>
 

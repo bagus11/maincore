@@ -3,27 +3,27 @@ declare(strict_types=1);
 
 require __DIR__ . '/../app/bootstrap.php';
 
-// The in-house applications come from the CMS (admin/). Quick access is the subset marked for it.
+// The in-house applications come from the CMS (admin/). The footer lists the subset marked for it.
 $apps = apps_public();
 $quick = array_values(array_filter($apps, static fn(array $app): bool => (bool) $app['show_in_quick']));
 
 security_headers();
 ?>
 <!DOCTYPE html>
-<html lang="id" class="theme-dark">
+<html lang="id">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ICT Pralon - Portal Sistem Internal</title>
-  <meta name="description" content="Portal internal Departemen ICT Pralon — Development & Support. Akses Work Order, IMS, Partner Management, Bagspace, dan Snouty.">
+  <meta name="description" content="Portal internal Departemen ICT Pralon, Development & Support. Akses Work Order, IMS, Partner Management, Bagspace, dan Snouty.">
   <meta name="keywords" content="ICT Pralon, Work Order, IMS, Partner Management, Bagspace, Snouty, IT Support">
   <meta name="theme-color" content="#0B1018">
 
   <link href="assets/img/favicon.png" rel="icon">
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
-  <?= theme_boot() ?>
+  <?= script_boot() ?>
 
   <?= fonts() ?>
 
@@ -52,10 +52,6 @@ security_headers();
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="Ganti tema">
-          <svg class="icon icon-sun"><use href="#i-sun" /></svg>
-          <svg class="icon icon-moon"><use href="#i-moon" /></svg>
-        </button>
         <a class="btn btn--primary btn--sm" href="https://ict.pralon.com/work-order" target="_blank" rel="noopener" aria-label="Laporkan kendala lewat Work Order">
           <svg class="icon"><use href="#i-ticket" /></svg>
           <span>Laporkan Kendala</span>
@@ -75,9 +71,9 @@ security_headers();
 
       <div class="wrap hero-main">
         <div class="hero-copy">
-          <p class="hero-prompt"><span class="lamp is-on"></span><span><b>ict@pralon</b>:~$ portal --open</span></p>
-          <h1 class="hero-word">Semua sistem Pralon, <span>satu jaringan.</span></h1>
-          <p class="hero-lead">Portal Departemen ICT: pintu masuk ke seluruh sistem yang dibangun dan dirawat tim Development & Support.</p>
+          <p class="cap">Departemen ICT · PT Pralon</p>
+          <h1 class="hero-word">Portal sistem internal <span>ICT Pralon</span></h1>
+          <p class="hero-lead">Akses sistem yang dibangun dan dikelola tim Development & Support ICT Pralon.</p>
           <div class="hero-cta">
             <a class="btn btn--primary" href="#services"><span>Lihat Sistem</span><svg class="icon"><use href="#i-arrow" /></svg></a>
             <a class="btn btn--ghost" href="#contact"><span>Hubungi ICT</span></a>
@@ -90,35 +86,8 @@ security_headers();
           </ul>
         </div>
 
-        <aside class="quick card" aria-labelledby="quick-title">
-          <div class="quick-head">
-            <span class="quick-dots"><i></i><i></i><i></i></span>
-            <h2 class="cap" id="quick-title">akses-cepat</h2>
-            <span class="cap"><b><?= sprintf('%02d', count($quick)) ?></b> sistem</span>
-          </div>
-<?php if ($quick): ?>
-          <ul>
-<?php foreach ($quick as $index => $app): ?>
-            <li><a class="quick-link" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
-              <span class="quick-num"><?= sprintf('%02d', $index + 1) ?></span>
-              <span class="quick-name"><b><?= e($app['name']) ?></b><small><?= e(app_host($app['url'])) ?></small></span>
-              <?= icon('out') ?>
-
-            </a></li>
-<?php endforeach ?>
-          </ul>
-<?php else: ?>
-          <p class="quick-empty">Belum ada sistem di akses cepat.</p>
-<?php endif ?>
-        </aside>
       </div>
 
-      <div class="wrap">
-        <div class="hero-foot">
-          <span>ICT Pralon · Development & Support</span>
-          <span>Internal use only</span>
-        </div>
-      </div>
     </section>
 
     <!-- Systems -->
@@ -126,31 +95,25 @@ security_headers();
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
-            <p class="cap"><b>01</b> — Sistem & Aplikasi</p>
-            <h2 class="sec-title">Semua sistem, <span>satu pintu.</span></h2>
+            <h2 class="sec-title">Sistem & Aplikasi</h2>
           </div>
           <p class="sec-lead">Sistem inti yang dikelola ICT Pralon dan dapat diakses langsung oleh seluruh karyawan.</p>
         </div>
 
 <?php if ($apps): ?>
-        <div class="systems">
+        <ol class="sys-list">
 <?php foreach ($apps as $index => $app): ?>
-          <a class="system card reveal" style="--d:<?= ($index % 3) * 0.06 ?>s" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
-            <div class="system-top">
-              <span class="system-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
-              <span class="cap">SYS-<?= sprintf('%02d', $index + 1) ?></span>
-            </div>
-            <h3><?= e($app['name']) ?></h3>
-            <small class="system-host"><?= e(app_host($app['url'])) ?></small>
-            <p><?= e($app['description']) ?></p>
-            <div class="system-foot">
-              <span><?= e(app_action($app)) ?></span>
-              <?= icon('out') ?>
-
-            </div>
-          </a>
+          <li class="reveal" style="--d:<?= min($index, 5) * 0.05 ?>s">
+            <a class="sys" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
+              <span class="sys-num"><?= sprintf('%02d', $index + 1) ?></span>
+              <span class="sys-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
+              <span class="sys-name"><b><?= e($app['name']) ?></b><small><?= e(app_host($app['url'])) ?></small></span>
+              <span class="sys-desc"><?= e($app['description']) ?></span>
+              <span class="sys-go"><span><?= e(app_action($app)) ?></span><?= icon('out') ?></span>
+            </a>
+          </li>
 <?php endforeach ?>
-        </div>
+        </ol>
 <?php else: ?>
         <p class="systems-empty">Belum ada sistem yang ditampilkan.</p>
 <?php endif ?>      </div>
@@ -161,9 +124,8 @@ security_headers();
       <div class="wrap">
         <div class="split">
           <div class="split-lead reveal">
-            <p class="cap"><b>02</b> — Siapa Kami</p>
-            <h2 class="sec-title">Development & Support — menghubungkan <span>setiap sistem Pralon.</span></h2>
-            <p>ICT Pralon memastikan setiap proses kerja — dari pelaporan kendala, pengelolaan barang, data mitra bisnis, hingga kolaborasi tim — berjalan di satu ekosistem yang saling terhubung.</p>
+            <h2 class="sec-title">Development & Support</h2>
+            <p>ICT Pralon memastikan setiap proses kerja, dari pelaporan kendala, pengelolaan barang, data mitra bisnis, hingga kolaborasi tim, berjalan di satu ekosistem yang saling terhubung.</p>
             <a class="btn btn--ghost" href="#services"><span>Lihat Sistem Kami</span><svg class="icon"><use href="#i-arrow" /></svg></a>
           </div>
 
@@ -177,8 +139,7 @@ security_headers();
         <div class="pillars reveal" id="features">
           <div class="sec-head">
             <div>
-              <p class="cap">Fitur Utama</p>
-              <h3 class="sec-title">Tiga pilar kerja.</h3>
+              <h3 class="sec-title">Fitur Utama</h3>
             </div>
             <p class="sec-lead">Tiga pilar yang menjadi fondasi kerja ICT Pralon dalam mendukung seluruh divisi perusahaan.</p>
           </div>
@@ -209,8 +170,7 @@ security_headers();
       <div class="wrap">
         <div class="split">
           <div class="split-lead reveal">
-            <p class="cap"><b>03</b> — Ekosistem</p>
-            <h2 class="sec-title">Kenapa ICT Pralon menjadi <span>satu ekosistem.</span></h2>
+            <h2 class="sec-title">Kenapa ICT Pralon menjadi satu ekosistem</h2>
             <p>Setiap sistem yang kami bangun saling terhubung, sehingga data dan proses kerja tidak tercecer di berbagai tempat terpisah.</p>
           </div>
 
@@ -245,8 +205,7 @@ security_headers();
       <div class="wrap">
         <div class="split">
           <div class="split-lead reveal">
-            <p class="cap"><b>04</b> — FAQ</p>
-            <h2 class="sec-title">Pertanyaan yang sering <span>diajukan.</span></h2>
+            <h2 class="sec-title">Pertanyaan yang sering diajukan</h2>
           </div>
 
           <div class="split-body faq reveal" style="--d:.1s">
@@ -284,8 +243,7 @@ security_headers();
       <div class="wrap">
         <div class="sec-head reveal">
           <div>
-            <p class="cap"><b>05</b> — Kata Pengguna</p>
-            <h2 class="sec-title">Dipakai <span>setiap hari.</span></h2>
+            <h2 class="sec-title">Kata Pengguna</h2>
           </div>
           <p class="sec-lead">Testimoni dari karyawan Pralon yang menggunakan sistem ICT sehari-hari.</p>
         </div>
@@ -339,8 +297,7 @@ security_headers();
       <div class="wrap">
         <div class="split">
           <div class="split-lead reveal" style="align-items:stretch">
-            <p class="cap"><b>06</b> — Kontak</p>
-            <h2 class="sec-title">Hubungi <span>ICT.</span></h2>
+            <h2 class="sec-title">Hubungi ICT</h2>
             <p>Butuh bantuan? Berikut cara menghubungi tim ICT Pralon.</p>
 
             <dl class="info">

@@ -54,7 +54,7 @@ cms_head('Sistem & Aplikasi', $user);
   <main class="wrap cms">
     <div class="sec-head cms-head">
       <div>
-        <p class="cap"><b>CMS</b> — Sistem & Aplikasi</p>
+        <p class="cap">CMS · Sistem & Aplikasi</p>
         <h1 class="sec-title">Kelola <span>aplikasi.</span></h1>
       </div>
 <?php if ($ready && !$failure): ?>
@@ -103,7 +103,7 @@ cms_head('Sistem & Aplikasi', $user);
           <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
           <input type="hidden" name="id" value="<?= (int) $app['id'] ?>">
           <button type="submit" name="action" value="toggle_active" class="chip<?= $app['is_active'] ? ' is-on' : '' ?>" aria-pressed="<?= $app['is_active'] ? 'true' : 'false' ?>" title="Tampil atau sembunyi di portal"><i></i><?= $app['is_active'] ? 'Tampil' : 'Sembunyi' ?></button>
-          <button type="submit" name="action" value="toggle_quick" class="chip<?= $app['show_in_quick'] ? ' is-on' : '' ?>" aria-pressed="<?= $app['show_in_quick'] ? 'true' : 'false' ?>" title="Masuk daftar akses cepat dan footer"><i></i>Akses cepat</button>
+          <button type="submit" name="action" value="toggle_quick" class="chip<?= $app['show_in_quick'] ? ' is-on' : '' ?>" aria-pressed="<?= $app['show_in_quick'] ? 'true' : 'false' ?>" title="Masuk daftar Sistem Kami di footer"><i></i>Footer</button>
           <span class="cms-buttons">
             <button type="submit" name="action" value="up" class="icon-btn" aria-label="Naikkan <?= e($app['name']) ?>" title="Naikkan"<?= $index === 0 ? ' disabled' : '' ?>><?= icon('up') ?></button>
             <button type="submit" name="action" value="down" class="icon-btn" aria-label="Turunkan <?= e($app['name']) ?>" title="Turunkan"<?= $index === $last ? ' disabled' : '' ?>><?= icon('down') ?></button>
@@ -115,7 +115,7 @@ cms_head('Sistem & Aplikasi', $user);
 <?php endforeach ?>
     </ol>
 
-    <p class="cms-hint">Urutan di sini sama dengan urutan di portal. <b>Tampil</b> menentukan muncul tidaknya kartu di bagian Sistem & Aplikasi; <b>Akses cepat</b> menambahkannya ke daftar di bagian atas portal dan di footer.</p>
+    <p class="cms-hint">Urutan di sini sama dengan urutan di portal. <b>Tampil</b> menentukan muncul tidaknya aplikasi di bagian Sistem & Aplikasi. <b>Footer</b> menambahkannya ke daftar Sistem Kami di footer.</p>
 <?php endif ?>
 <?php endif ?>
   </main>

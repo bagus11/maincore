@@ -23,8 +23,8 @@ cms_head('Masuk');
 
     <div class="wrap hero-main">
       <div class="hero-copy">
-        <p class="hero-prompt"><span class="lamp is-on"></span><span><b>ict@pralon</b>:~$ cms --login</span></p>
-        <p class="hero-word" aria-hidden="true">Kelola daftar <span>sistem portal.</span></p>
+        <p class="cap">Departemen ICT · PT Pralon</p>
+        <p class="hero-word" aria-hidden="true">CMS Portal <span>ICT Pralon</span></p>
       </div>
 
       <div class="login-panel">
@@ -65,7 +65,7 @@ cms_head('Masuk');
 
     <div class="wrap">
       <div class="hero-foot">
-        <span>© ICT Pralon · Internal use only</span>
+        <span>© ICT Pralon</span>
         <a href="../">Kembali ke portal</a>
       </div>
     </div>

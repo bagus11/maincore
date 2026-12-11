@@ -27,8 +27,6 @@ function ui_icons(): array
         'arrow' => '<path d="M5 12h14M13 6l6 6-6 6" />',
         'out' => '<path d="M7 17 17 7M8 7h9v9" />',
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16" />',
-        'sun' => '<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" />',
-        'moon' => '<path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z" />',
         'plus' => '<path d="M12 5v14M5 12h14" />',
         'up' => '<path d="M12 19V5M6 11l6-6 6 6" />',
         'down' => '<path d="M12 5v14M6 13l6 6 6-6" />',
@@ -73,26 +71,10 @@ function security_headers(bool $private = false): void
     if ($private) header('Cache-Control: no-store');
 }
 
-/** Runs before the first paint so the page opens in the saved theme. */
-function theme_boot(): string
+/** Marks the page as scripted before the first paint, so parts that wait for the script start hidden. */
+function script_boot(): string
 {
-    return '<script nonce="' . e(csp_nonce()) . '">' . <<<'HTML'
-    (function () {
-      var dark = true
-      try {
-        var saved = window.localStorage.getItem('ictpralon:theme')
-        if (saved === 'light') dark = false
-        else if (saved !== 'dark') dark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      } catch (e) {
-        dark = true
-      }
-      var root = document.documentElement
-      root.classList.add('js')
-      root.classList.toggle('theme-dark', dark)
-      root.classList.toggle('theme-light', !dark)
-    })()
-  </script>
-HTML;
+    return '<script nonce="' . e(csp_nonce()) . '">document.documentElement.classList.add(\'js\')</script>';
 }
 
 function fonts(): string
@@ -102,12 +84,6 @@ function fonts(): string
   <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 HTML;
-}
-
-function theme_button(): string
-{
-    return '<button type="button" class="icon-btn" data-theme-toggle aria-label="Ganti tema">'
-        . icon('sun', 'icon icon-sun') . icon('moon', 'icon icon-moon') . '</button>';
 }
 
 /** The backdrop of the hero and the login page: a dotted grid, circuit traces, packets moving on them. */
@@ -138,7 +114,7 @@ function cms_head(string $title, ?array $user = null): void
     security_headers(true);
     ?>
 <!DOCTYPE html>
-<html lang="id" class="theme-dark">
+<html lang="id">
 
 <head>
   <meta charset="utf-8">
@@ -147,7 +123,7 @@ function cms_head(string $title, ?array $user = null): void
   <title><?= e($title) ?> - CMS ICT Pralon</title>
   <meta name="theme-color" content="#0B1018">
   <link href="../assets/img/favicon.png" rel="icon">
-  <?= theme_boot() ?>
+  <?= script_boot() ?>
 
   <?= fonts() ?>
 
@@ -170,8 +146,6 @@ function cms_head(string $title, ?array $user = null): void
         <span class="cms-who"><b><?= e($user['name']) ?></b><small>NIK <?= e($user['nik']) ?></small></span>
 <?php endif ?>
         <a class="btn btn--ghost btn--sm" href="../" target="_blank" rel="noopener"><span>Lihat portal</span><?= icon('out') ?></a>
-        <?= theme_button() ?>
-
 <?php if ($user): ?>
         <form method="post" action="logout.php">
           <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
