@@ -1,6 +1,14 @@
 (function () {
   'use strict'
 
+  /* The opening screen leaves after a second and a half; the hero starts as it goes. */
+  var splash = document.querySelector('.splash')
+  var ready = function () { document.documentElement.classList.add('is-ready') }
+  if (splash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.setTimeout(ready, Math.max(0, 1450 - window.performance.now()))
+    window.setTimeout(function () { splash.remove() }, 2600)
+  } else ready()
+
   /* Mobile menu */
   var nav = document.getElementById('nav')
   var navButton = document.querySelector('[data-nav-toggle]')

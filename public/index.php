@@ -34,6 +34,26 @@ security_headers();
 
   <?= icon_sprite() ?>
 
+  <div class="splash" aria-hidden="true">
+    <svg class="splash-net" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <path pathLength="1" style="--i:0" d="M-20 120H240l110 110v60l60 60h60" />
+      <path pathLength="1" style="--i:1" d="M1220 580H960l-110-110v-60l-60-60h-60" />
+      <path pathLength="1" style="--i:2" d="M760-20V90L600 250" />
+      <path pathLength="1" style="--i:3" d="M440 720V610l160-160" />
+      <path pathLength="1" style="--i:4" d="M-20 520H200l90-90" />
+      <path pathLength="1" style="--i:5" d="M1220 180H1000l-90 90" />
+      <rect x="465" y="345" width="10" height="10" rx="2" /><rect x="725" y="345" width="10" height="10" rx="2" />
+      <rect x="595" y="245" width="10" height="10" rx="2" /><rect x="595" y="445" width="10" height="10" rx="2" />
+      <rect x="285" y="425" width="10" height="10" rx="2" /><rect x="905" y="265" width="10" height="10" rx="2" />
+    </svg>
+    <div class="splash-core">
+      <i class="splash-ring"></i><i class="splash-ring"></i>
+      <img src="assets/img/icon.png" alt="">
+      <span class="splash-tag">ICT Portal</span>
+      <span class="splash-bar"><i></i></span>
+      <span class="splash-num"></span>
+    </div>
+  </div>
   <a class="skip" href="#main">Langsung ke isi</a>
   <div class="scroll-bar" aria-hidden="true"></div>
 
