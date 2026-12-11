@@ -381,67 +381,53 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 .sec-title span { color: var(--acc-text); }
 .sec-lead { max-width: 400px; font-size: 15px; line-height: 23px; color: var(--muted); }
 
-/* Systems: a console. Every system is in the list on the left; the one that is lit is shown on the
-   right. Typing narrows the list. A light travels round the frame. */
-@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* Systems: a map. ICT is the hub in the middle, every system is a node joined to it by a line.
+   Pointing at a node shows that system in the hub. */
+.net { position: relative; height: 560px; margin: 8px 0 24px; }
+.net-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.net-line { stroke: var(--rule-2); stroke-width: 1; transition: stroke .35s; }
+.net-line.is-active { stroke: var(--acc); stroke-width: 1.6; filter: drop-shadow(0 0 6px var(--acc)); }
 
-.console { position: relative; border: 1px solid var(--rule-2); border-radius: 18px; background: var(--card); box-shadow: 0 40px 100px -50px var(--acc), var(--shadow); }
-.console::before { content: ""; position: absolute; inset: -1px; z-index: 2; padding: 1px; border-radius: inherit; background: conic-gradient(from var(--beam), transparent 0 76%, var(--acc-text) 90%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: beam 7s linear infinite; pointer-events: none; }
+.net-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(310px, 30%);
+  translate: -50% -50%;
+  display: grid;
+  border: 1px solid var(--rule-2);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--bg) 70%, transparent), 0 24px 60px -30px var(--acc), var(--shadow);
+}
 
-.console-bar { height: 46px; padding: 0 18px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid var(--rule); border-radius: 17px 17px 0 0; background: var(--card-2); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-.console-dots { display: flex; gap: 7px; }
-.console-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--rule-2); }
-.console-path { padding: 4px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--side-text); }
-.console-count { justify-self: end; }
-.console-count b { font-weight: 500; color: var(--acc-text); }
+.net-info { grid-area: 1 / 1; padding: 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .3s, transform .45s var(--ease-expo), visibility 0s .3s; }
+.net-info.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .45s .1s, transform .6s var(--ease-expo) .1s; }
+.net-info-top { align-self: stretch; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+.net-info-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--acc-fill); color: var(--on-acc); }
+.net-info-icon .icon { width: 18px; height: 18px; }
+.net-step { font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); }
+.net-step b { font-weight: 500; color: var(--acc-text); }
+.net-info h3 { font-size: 19px; line-height: 25px; font-weight: 600; letter-spacing: -.02em; }
+.net-info small { font-family: var(--font-mono); font-size: 11.5px; line-height: 17px; color: var(--acc-text); overflow-wrap: anywhere; }
+.net-info p { margin-top: 6px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 13.5px; line-height: 21px; color: var(--muted); }
+.net-info .btn { margin-top: 12px; height: 34px; padding: 0 12px; font-size: 12.5px; }
 
-.console-body { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); min-height: 460px; }
-.console-side { min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--rule); }
+.net-nodes li { position: absolute; left: var(--x); top: var(--y); translate: -50% -27px; }
+.net-node { width: 168px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--side-text); }
+.net-dot { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 50%; background: var(--card); transition: border-color .3s, background .3s, color .3s, box-shadow .3s, scale .35s var(--ease-expo); }
+.net-dot .icon { width: 22px; height: 22px; }
+.net-node b { max-width: 100%; font-size: 14px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .3s; }
+.net-node.is-active { color: var(--text); }
+.net-node.is-active .net-dot { border-color: var(--acc); background: var(--acc-fill); color: var(--on-acc); box-shadow: 0 0 0 6px var(--acc-soft), 0 0 30px var(--acc); scale: 1.08; }
 
-.console-search { height: 46px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--bg); color: var(--muted); transition: border-color .2s, box-shadow .2s; }
-.console-search:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
-.console-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: none; background: none; color: var(--text); font-family: var(--font-mono); font-size: 14px; outline: none; }
-.console-search input::placeholder { color: var(--faint); opacity: 1; }
-.console-search input::-webkit-search-cancel-button { display: none; }
-
-.console-list { max-height: 420px; margin: 0 -4px; padding: 0 4px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
-.console-item { position: relative; padding: 10px 12px; display: grid; grid-template-columns: 40px minmax(0, 1fr) 16px; align-items: center; gap: 14px; border-radius: 10px; color: var(--side-text); transition: background .2s, color .2s; }
-.console-item:focus-visible { outline-offset: -2px; }
-.console-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--bg); transition: background .25s, border-color .25s, color .25s; }
-.console-icon .icon { width: 19px; height: 19px; }
-.console-name { min-width: 0; display: flex; flex-direction: column; }
-.console-name b { font-size: 15px; line-height: 21px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.console-name small { font-family: var(--font-mono); font-size: 11.5px; line-height: 17px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .2s; }
-.console-item > .icon { width: 16px; height: 16px; opacity: 0; transform: translate(-4px, 4px); transition: opacity .2s, transform .3s var(--ease-expo); }
-.console-item.is-active { background: var(--acc-soft); }
-.console-item.is-active .console-icon { border-color: var(--acc-fill); background: var(--acc-fill); color: var(--on-acc); }
-.console-item.is-active .console-name small { color: var(--acc-text); }
-.console-item.is-active > .icon { opacity: 1; transform: none; color: var(--acc-text); }
-.console-none { padding: 18px 12px; font-size: 14px; color: var(--muted); }
-.console-none[hidden] { display: none; }
-
-/* The right side: the lit system on a dotted field. */
-.console-view { position: relative; min-width: 0; display: grid; overflow: hidden; background: radial-gradient(circle, var(--grid-line) 1px, transparent 1.5px) 0 0 / 24px 24px, radial-gradient(ellipse 70% 80% at 80% 0%, var(--glow), transparent 70%); }
-.console-panel { grid-area: 1 / 1; padding: 48px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; opacity: 0; visibility: hidden; transform: translateX(16px); transition: opacity .2s, transform .3s, visibility 0s .2s; }
-.console-panel.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .4s .05s, transform .55s var(--ease-expo) .05s; }
-
-/* The system's mark, with rings going out from it like a signal. */
-.console-mark { position: relative; width: 72px; height: 72px; margin-bottom: 14px; display: grid; place-items: center; border-radius: 20px; background: var(--acc-fill); color: var(--on-acc); box-shadow: 0 14px 40px -10px var(--acc); }
-.console-mark .icon { width: 32px; height: 32px; }
-.console-mark::before, .console-mark::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--acc); border-radius: inherit; opacity: 0; }
-.console-panel.is-active .console-mark::before { animation: ring 2.6s ease-out infinite; }
-.console-panel.is-active .console-mark::after { animation: ring 2.6s ease-out 1.3s infinite; }
-
-.console-panel h3 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; font-weight: 600; letter-spacing: -.03em; }
-.console-panel p { max-width: 480px; font-size: 16px; line-height: 26px; color: var(--side-text); }
-.console-url { height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--bg); font-family: var(--font-mono); font-size: 12.5px; color: var(--side-text); }
-.console-url .icon { width: 13px; height: 13px; color: var(--ok); }
-.console-url span { overflow-wrap: anywhere; }
-.console-panel .btn { margin-top: 12px; }
-
-.console-foot { height: 40px; padding: 0 18px; display: flex; align-items: center; gap: 22px; border-top: 1px solid var(--rule); border-radius: 0 0 17px 17px; background: var(--card-2); font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); }
-.console-foot span { display: flex; align-items: center; gap: 6px; }
-.console-foot kbd { min-width: 22px; height: 22px; padding: 0 6px; display: inline-grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 5px; background: var(--bg); font: inherit; color: var(--side-text); }
+/* Arriving: the lines run out from the hub, then the nodes appear at their ends. */
+.js .net .net-hub { opacity: 0; scale: .92; transition: opacity .8s var(--ease-expo), scale .9s var(--ease-expo); }
+.js .net .net-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--ease-expo) calc(.25s + var(--i) * .07s), stroke .35s; }
+.js .net .net-nodes li { opacity: 0; scale: .6; transition: opacity .6s ease calc(.7s + var(--i) * .07s), scale .7s var(--ease-expo) calc(.7s + var(--i) * .07s); }
+.js .net.is-in .net-hub { opacity: 1; scale: 1; }
+.js .net.is-in .net-line { stroke-dashoffset: 0; }
+.js .net.is-in .net-nodes li { opacity: 1; scale: 1; }
 
 /* The same tile inside the CMS list. */
 .system-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: var(--acc-soft); color: var(--acc-text); }
@@ -664,14 +650,16 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
 
   .section { padding: 72px 0; }
   .sec-head { margin-bottom: 32px; }
-  /* No room for two columns: the list alone, each line opening its system. */
-  .console-body { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .console-side { border-right: none; }
-  .console-view, .console-foot { display: none; }
-  .console-list { max-height: none; }
-  .console-item > .icon { opacity: 1; transform: none; color: var(--faint); }
-  .console-bar { grid-template-columns: auto 1fr auto; gap: 12px; }
-  .console-path { justify-self: center; }
+  /* No room for a map: the hub on top, the systems as a grid of buttons under it. */
+  .net { height: auto; display: flex; flex-direction: column; gap: 16px; }
+  .net-lines { display: none; }
+  .net-hub { position: static; width: auto; translate: none; box-shadow: var(--shadow); }
+  .net-nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .net-nodes li { position: static; translate: none; }
+  .net-node { width: auto; height: 100%; padding: 14px 10px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); }
+  .net-node.is-active { border-color: var(--acc); }
+  .net-node.is-active .net-dot { box-shadow: none; scale: 1; }
+  .net-dot { width: 44px; height: 44px; }
   .split { display: flex; flex-direction: column; align-items: stretch; }
   .cells { --cells: 1; }
   .cell + .cell { border-left: none; border-top: 1px solid var(--rule); }
@@ -687,8 +675,9 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
   .header-actions .btn span { display: none; }
   .header-actions .btn { width: 36px; padding: 0; justify-content: center; }
   .hero-cta .btn { flex: 1; gap: 12px; }
-  .console-count { display: none; }
-  .console-bar { grid-template-columns: auto 1fr; }
+  .net-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .net-info { padding: 22px; }
+  .net-info h3 { font-size: 22px; line-height: 28px; }
   .quote, .quote:nth-child(n + 4), .quote:last-child { grid-column: 1 / -1; }
   .checks li, .faq summary { grid-template-columns: 36px minmax(0, 1fr) 20px; }
   .checks li { grid-template-columns: 36px minmax(0, 1fr); }
@@ -705,6 +694,23 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
 .systems-empty { padding: 28px 24px; border: 1px dashed var(--rule-2); border-radius: var(--r-sm); font-size: 14px; line-height: 22px; color: var(--muted); }
 .foot-link { color: var(--muted); transition: color .2s; }
 .foot-link:hover { color: var(--acc-text); }
+
+/* The systems map is held on screen while the scroll steps through the systems: the holder is as
+   tall as the screen plus a stretch of scrolling per system, and the map sticks inside it. */
+@media (min-width: 1024px) {
+  #services { padding: 0; }
+  .net-track { height: calc(100vh - var(--header-h) + var(--n) * 32vh); }
+  .net-pin { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); padding: 48px 0 24px; display: flex; flex-direction: column; }
+  .net-pin .sec-head { margin-bottom: 8px; }
+  .net-pin .net { flex: 1 1 0; min-height: 0; max-height: 600px; height: auto; margin: 0; }
+
+  /* The section's node and branch stay with the heading while it is held. */
+  #services::after, #services > .wrap::before { display: none; }
+  .net-pin::before { content: ""; position: absolute; left: -77px; top: 65px; z-index: 1; width: 11px; height: 11px; border: 1.5px solid var(--rule-2); border-radius: 3px; background: var(--bg); transition: border-color .4s, background .4s, box-shadow .4s; }
+  .net-pin::after { content: ""; position: absolute; left: -66px; top: 70px; width: 48px; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease-expo) .15s; }
+  #services.is-on .net-pin::before { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px var(--acc-soft), 0 0 18px var(--acc); }
+  #services.is-on .net-pin::after { transform: none; }
+}
 
 /* Reading progress along the top edge. */
 .scroll-bar { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: left; pointer-events: none; }
@@ -743,8 +749,6 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
   }
 }
 
-@keyframes beam { to { --beam: 360deg; } }
-@keyframes ring { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.9); } }
 @keyframes bar { to { transform: scaleX(1); } }
 @keyframes hero-out { to { opacity: 0; transform: translateY(-90px) scale(.97); } }
 @keyframes backdrop-out { to { opacity: .25; transform: translateY(22%) scale(1.06); } }

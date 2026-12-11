@@ -45,7 +45,7 @@
   document.querySelectorAll('.stagger').forEach(function (group) {
     Array.prototype.forEach.call(group.children, function (child, index) { child.style.setProperty('--i', index) })
   })
-  var hidden = document.querySelectorAll('.reveal, .stagger')
+  var hidden = document.querySelectorAll('.reveal, .stagger, [data-net]')
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -109,55 +109,49 @@
     light()
   }
 
-  // The systems console: pointing at a system shows it on the right, typing narrows the list,
-  // the arrow keys move through it and Enter opens the one that is lit.
-  var board = document.querySelector('[data-console]')
-  if (board) {
-    var rows = Array.prototype.slice.call(board.querySelectorAll('.console-list li'))
-    var panels = board.querySelectorAll('.console-panel')
-    var search = board.querySelector('[data-console-search]')
-    var none = board.querySelector('.console-none')
-    var link = function (row) { return row.querySelector('.console-item') }
-    var open = function () { return rows.filter(function (row) { return !row.hidden }) }
-
-    var pick = function (row) {
-      var index = row ? link(row).getAttribute('data-i') : null
-      rows.forEach(function (other) { link(other).classList.toggle('is-active', other === row) })
-      panels.forEach(function (panel) { panel.classList.toggle('is-active', panel.getAttribute('data-i') === index) })
+  // The systems map: pointing at a system shows it in the hub. Until someone does, it goes round by itself.
+  var net = document.querySelector('[data-net]')
+  if (net) {
+    var parts = net.querySelectorAll('[data-i]')
+    var nodes = net.querySelectorAll('.net-node')
+    var current = 0
+    var show = function (index) {
+      current = index
+      parts.forEach(function (part) { part.classList.toggle('is-active', Number(part.getAttribute('data-i')) === index) })
     }
-    var lit = function () { return open().filter(function (row) { return link(row).classList.contains('is-active') })[0] }
-
-    rows.forEach(function (row) {
-      link(row).addEventListener('pointerenter', function () { pick(row) })
-      link(row).addEventListener('focus', function () { pick(row) })
-    })
-
-    search.addEventListener('input', function () {
-      var words = search.value.toLowerCase().trim().split(/\s+/)
-      rows.forEach(function (row) {
-        var text = row.getAttribute('data-text')
-        row.hidden = !words.every(function (word) { return text.indexOf(word) !== -1 })
+    var turning = null
+    var stop = function () { if (turning) { window.clearInterval(turning); turning = null } }
+    var touch = window.matchMedia('(hover: none)').matches
+    nodes.forEach(function (node) {
+      var index = Number(node.getAttribute('data-i'))
+      node.addEventListener('pointerenter', function () { stop(); show(index) })
+      node.addEventListener('focus', function () { stop(); show(index) })
+      // Without a pointer to hover with, the first tap shows the system and the second opens it.
+      node.addEventListener('click', function (event) {
+        if (touch && current !== index) { event.preventDefault(); stop(); show(index) }
+        else stop()
       })
-      var left = open()
-      none.hidden = left.length > 0
-      pick(lit() || left[0] || null)
     })
-
-    board.addEventListener('keydown', function (event) {
-      var left = open()
-      if (!left.length) return
-      var at = left.indexOf(lit())
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        event.preventDefault()
-        var next = left[(at + (event.key === 'ArrowDown' ? 1 : -1) + left.length) % left.length]
-        pick(next)
-        if (document.activeElement !== search) link(next).focus()
-        else link(next).scrollIntoView({ block: 'nearest' })
-      } else if (event.key === 'Enter' && document.activeElement === search && at !== -1) {
-        event.preventDefault()
-        link(left[at]).click()
+    // While the map is held on screen, scrolling walks through the systems one by one; the page
+    // moves on after the last.
+    var track = document.querySelector('[data-net-track]')
+    var pin = track && track.querySelector('.net-pin')
+    if (track && pin && nodes.length > 1) {
+      var stepping = false
+      var step = function () {
+        stepping = false
+        if (window.getComputedStyle(pin).position !== 'sticky') return
+        var room = track.offsetHeight - pin.offsetHeight
+        if (room <= 0) return
+        var top = parseFloat(window.getComputedStyle(pin).top) || 0
+        var done = (top - track.getBoundingClientRect().top) / room
+        var index = Math.max(0, Math.min(nodes.length - 1, Math.floor(done * nodes.length)))
+        if (index !== current) show(index)
       }
-    })
+      window.addEventListener('scroll', function () { if (!stepping) { stepping = true; window.requestAnimationFrame(step) } }, { passive: true })
+      window.addEventListener('resize', step)
+      step()
+    }
   }
   // Service status, written every few seconds by the host's monitor. Shown only when it can be read.
   var statusList = document.querySelector('[data-status]')
