@@ -102,45 +102,52 @@ security_headers();
         </div>
 
 <?php if ($apps): ?>
-<?php
-// The systems sit on an ellipse around the hub. Points are in percent of the map; the lines use the
-// same points on a 1000 x 500 drawing that is stretched to the map.
-$count = count($apps);
-$points = [];
-foreach ($apps as $index => $app) {
-    $angle = deg2rad(-90 + 360 / $count * ($index + ($count % 2 ? 0 : 0.5)));
-    $points[$index] = [50 + 42 * cos($angle), 50 + 44 * sin($angle)];
-}
-?>
-        <div class="net" data-net>
-          <svg class="net-lines" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-<?php foreach ($points as $index => [$x, $y]): ?>
-            <line class="net-line<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>" style="--i:<?= $index ?>" pathLength="1" x1="500" y1="250" x2="<?= round($x * 10, 1) ?>" y2="<?= round($y * 5, 1) ?>" />
-<?php endforeach ?>
-          </svg>
-
-          <div class="net-hub">
-<?php foreach ($apps as $index => $app): ?>
-            <article class="net-info<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>">
-              <span class="net-info-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
-              <h3><?= e($app['name']) ?></h3>
-              <small><?= e(app_host($app['url'])) ?></small>
-              <p><?= e($app['description']) ?></p>
-              <a class="btn btn--primary btn--sm" href="<?= e($app['url']) ?>" target="_blank" rel="noopener"><span><?= e(app_action($app)) ?></span><?= icon('out') ?></a>
-            </article>
-<?php endforeach ?>
+        <div class="console reveal" data-console>
+          <div class="console-bar">
+            <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="console-path">ict.pralon.com</span>
+            <span class="console-count"><b><?= sprintf('%02d', count($apps)) ?></b> sistem</span>
           </div>
 
-          <ul class="net-nodes">
+          <div class="console-body">
+            <div class="console-side">
+              <label class="console-search">
+                <?= icon('search') ?>
+
+                <input type="search" placeholder="Cari sistem" aria-label="Cari sistem" autocomplete="off" spellcheck="false" data-console-search>
+              </label>
+              <ul class="console-list">
 <?php foreach ($apps as $index => $app): ?>
-            <li style="--x:<?= round($points[$index][0], 2) ?>%; --y:<?= round($points[$index][1], 2) ?>%; --i:<?= $index ?>">
-              <a class="net-node<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
-                <span class="net-dot"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
-                <b><?= e($app['name']) ?></b>
-              </a>
-            </li>
+                <li data-text="<?= e(mb_strtolower($app['name'] . ' ' . app_host($app['url']) . ' ' . $app['description'])) ?>">
+                  <a class="console-item<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
+                    <span class="console-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
+                    <span class="console-name"><b><?= e($app['name']) ?></b><small><?= e(app_host($app['url'])) ?></small></span>
+                    <?= icon('out') ?>
+
+                  </a>
+                </li>
 <?php endforeach ?>
-          </ul>
+              </ul>
+              <p class="console-none" hidden>Tidak ada sistem dengan nama itu.</p>
+            </div>
+
+            <div class="console-view">
+<?php foreach ($apps as $index => $app): ?>
+              <article class="console-panel<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>">
+                <span class="console-mark"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
+                <h3><?= e($app['name']) ?></h3>
+                <p><?= e($app['description']) ?></p>
+                <span class="console-url"><?= icon('lock') ?><span><?= e(app_host($app['url'])) ?></span></span>
+                <a class="btn btn--primary" href="<?= e($app['url']) ?>" target="_blank" rel="noopener"><span><?= e(app_action($app)) ?></span><?= icon('out') ?></a>
+              </article>
+<?php endforeach ?>
+            </div>
+          </div>
+
+          <div class="console-foot" aria-hidden="true">
+            <span><kbd>↑</kbd><kbd>↓</kbd> pilih</span>
+            <span><kbd>Enter</kbd> buka</span>
+          </div>
         </div>
 <?php else: ?>
         <p class="systems-empty">Belum ada sistem yang ditampilkan.</p>
