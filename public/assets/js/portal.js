@@ -41,8 +41,11 @@
   window.addEventListener('resize', markActive)
   markActive()
 
-  /* Reveal on scroll */
-  var hidden = document.querySelectorAll('.reveal')
+  /* Things that come into place when scrolled to. Children of .stagger follow one another. */
+  document.querySelectorAll('.stagger').forEach(function (group) {
+    Array.prototype.forEach.call(group.children, function (child, index) { child.style.setProperty('--i', index) })
+  })
+  var hidden = document.querySelectorAll('.reveal, .stagger, [data-net]')
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -50,7 +53,7 @@
         entry.target.classList.add('is-in')
         observer.unobserve(entry.target)
       })
-    }, { rootMargin: '0px 0px -8% 0px' })
+    }, { rootMargin: '0px 0px -12% 0px' })
     hidden.forEach(function (el) { observer.observe(el) })
   } else {
     hidden.forEach(function (el) { el.classList.add('is-in') })
@@ -93,47 +96,51 @@
     })
   })
 
-  // Depth while scrolling: the hero's layers drift apart as it is left behind, and in each section
-  // the heading trails the scroll while the content runs slightly ahead of it.
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  var hero = document.querySelector('.hero')
-  var layers = []
-  if (!calm) {
-    document.querySelectorAll('.section .sec-head, .section .split-lead').forEach(function (el) { layers.push([el, 26]) })
-    document.querySelectorAll('.section .sys-list, .section .split-body, .section .cells, .section .quotes').forEach(function (el) {
-      if (!el.classList.contains('split-body') && el.closest('.split-body')) return
-      layers.push([el, -12])
-    })
-    layers.forEach(function (layer) { layer[0].setAttribute('data-depth', '') })
-
-    var queued = false
-    var drift = function () {
-      queued = false
-      var view = window.innerHeight
-      if (hero) {
-        var past = Math.min(Math.max(window.scrollY / Math.max(hero.offsetHeight, 1), 0), 1)
-        hero.style.setProperty('--hp', past.toFixed(3))
-      }
-      var wide = window.innerWidth >= 1024
-      layers.forEach(function (layer) {
-        var el = layer[0]
-        if (!wide) { el.style.translate = ''; return }
-        var box = el.getBoundingClientRect()
-        var now = parseFloat(el.dataset.shift || '0')
-        if (box.bottom - now < -200 || box.top - now > view + 200) return
-        // -1 when the element's middle is one screen above the centre, 1 when one screen below.
-        var offset = (box.top - now + box.height / 2 - view / 2) / view
-        var shift = Math.max(-1, Math.min(1, offset)) * layer[1]
-        el.dataset.shift = shift.toFixed(1)
-        el.style.translate = '0 ' + shift.toFixed(1) + 'px'
-      })
+  // The line that runs down the page: a section's node lights up once the section reaches mid-screen.
+  var sections = document.querySelectorAll('.section')
+  if (sections.length) {
+    var waiting = false
+    var light = function () {
+      waiting = false
+      var middle = window.innerHeight * 0.55
+      sections.forEach(function (section) { section.classList.toggle('is-on', section.getBoundingClientRect().top < middle) })
     }
-    var ask = function () { if (!queued) { queued = true; window.requestAnimationFrame(drift) } }
-    window.addEventListener('scroll', ask, { passive: true })
-    window.addEventListener('resize', ask)
-    drift()
+    window.addEventListener('scroll', function () { if (!waiting) { waiting = true; window.requestAnimationFrame(light) } }, { passive: true })
+    light()
   }
 
+  // The systems map: pointing at a system shows it in the hub. Until someone does, it goes round by itself.
+  var net = document.querySelector('[data-net]')
+  if (net) {
+    var parts = net.querySelectorAll('[data-i]')
+    var nodes = net.querySelectorAll('.net-node')
+    var current = 0
+    var show = function (index) {
+      current = index
+      parts.forEach(function (part) { part.classList.toggle('is-active', Number(part.getAttribute('data-i')) === index) })
+    }
+    var turning = null
+    var stop = function () { if (turning) { window.clearInterval(turning); turning = null } }
+    var touch = window.matchMedia('(hover: none)').matches
+    nodes.forEach(function (node) {
+      var index = Number(node.getAttribute('data-i'))
+      node.addEventListener('pointerenter', function () { stop(); show(index) })
+      node.addEventListener('focus', function () { stop(); show(index) })
+      // Without a pointer to hover with, the first tap shows the system and the second opens it.
+      node.addEventListener('click', function (event) {
+        if (touch && current !== index) { event.preventDefault(); stop(); show(index) }
+        else stop()
+      })
+    })
+    net.querySelector('.net-hub').addEventListener('pointerenter', stop)
+    if (nodes.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      turning = window.setInterval(function () {
+        var box = net.getBoundingClientRect()
+        if (box.bottom < 0 || box.top > window.innerHeight || document.hidden) return
+        show((current + 1) % nodes.length)
+      }, 3800)
+    }
+  }
   // Service status, written every few seconds by the host's monitor. Shown only when it can be read.
   var statusList = document.querySelector('[data-status]')
   if (statusList && window.fetch) {

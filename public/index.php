@@ -35,6 +35,7 @@ security_headers();
   <?= icon_sprite() ?>
 
   <a class="skip" href="#main">Langsung ke isi</a>
+  <div class="scroll-bar" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="wrap">
@@ -72,7 +73,7 @@ security_headers();
       <div class="wrap hero-main">
         <div class="hero-copy">
           <p class="cap">Departemen ICT · PT Pralon</p>
-          <h1 class="hero-word">Portal sistem internal <span>ICT Pralon</span></h1>
+          <h1 class="hero-word"><span class="line"><span>Portal sistem internal</span></span><span class="line"><span class="accent">ICT Pralon</span></span></h1>
           <p class="hero-lead">Akses sistem yang dibangun dan dikelola tim Development & Support ICT Pralon.</p>
           <div class="hero-cta">
             <a class="btn btn--primary" href="#services"><span>Lihat Sistem</span><svg class="icon"><use href="#i-arrow" /></svg></a>
@@ -101,19 +102,46 @@ security_headers();
         </div>
 
 <?php if ($apps): ?>
-        <ol class="sys-list">
-<?php foreach ($apps as $index => $app): ?>
-          <li class="reveal" style="--d:<?= min($index, 5) * 0.05 ?>s">
-            <a class="sys" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
-              <span class="sys-num"><?= sprintf('%02d', $index + 1) ?></span>
-              <span class="sys-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
-              <span class="sys-name"><b><?= e($app['name']) ?></b><small><?= e(app_host($app['url'])) ?></small></span>
-              <span class="sys-desc"><?= e($app['description']) ?></span>
-              <span class="sys-go"><span><?= e(app_action($app)) ?></span><?= icon('out') ?></span>
-            </a>
-          </li>
+<?php
+// The systems sit on an ellipse around the hub. Points are in percent of the map; the lines use the
+// same points on a 1000 x 500 drawing that is stretched to the map.
+$count = count($apps);
+$points = [];
+foreach ($apps as $index => $app) {
+    $angle = deg2rad(-90 + 360 / $count * ($index + ($count % 2 ? 0 : 0.5)));
+    $points[$index] = [50 + 42 * cos($angle), 50 + 44 * sin($angle)];
+}
+?>
+        <div class="net" data-net>
+          <svg class="net-lines" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+<?php foreach ($points as $index => [$x, $y]): ?>
+            <line class="net-line<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>" style="--i:<?= $index ?>" pathLength="1" x1="500" y1="250" x2="<?= round($x * 10, 1) ?>" y2="<?= round($y * 5, 1) ?>" />
 <?php endforeach ?>
-        </ol>
+          </svg>
+
+          <div class="net-hub">
+<?php foreach ($apps as $index => $app): ?>
+            <article class="net-info<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>">
+              <span class="net-info-icon"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
+              <h3><?= e($app['name']) ?></h3>
+              <small><?= e(app_host($app['url'])) ?></small>
+              <p><?= e($app['description']) ?></p>
+              <a class="btn btn--primary btn--sm" href="<?= e($app['url']) ?>" target="_blank" rel="noopener"><span><?= e(app_action($app)) ?></span><?= icon('out') ?></a>
+            </article>
+<?php endforeach ?>
+          </div>
+
+          <ul class="net-nodes">
+<?php foreach ($apps as $index => $app): ?>
+            <li style="--x:<?= round($points[$index][0], 2) ?>%; --y:<?= round($points[$index][1], 2) ?>%; --i:<?= $index ?>">
+              <a class="net-node<?= $index === 0 ? ' is-active' : '' ?>" data-i="<?= $index ?>" href="<?= e($app['url']) ?>" target="_blank" rel="noopener">
+                <span class="net-dot"><?= icon(isset(app_icons()[$app['icon']]) ? $app['icon'] : 'globe') ?></span>
+                <b><?= e($app['name']) ?></b>
+              </a>
+            </li>
+<?php endforeach ?>
+          </ul>
+        </div>
 <?php else: ?>
         <p class="systems-empty">Belum ada sistem yang ditampilkan.</p>
 <?php endif ?>      </div>
@@ -129,22 +157,22 @@ security_headers();
             <a class="btn btn--ghost" href="#services"><span>Lihat Sistem Kami</span><svg class="icon"><use href="#i-arrow" /></svg></a>
           </div>
 
-          <ul class="split-body checks reveal" style="--d:.1s">
+          <ul class="split-body checks stagger">
             <li><span class="cap">01</span><span>Satu pintu untuk seluruh kebutuhan IT, dari tiket hingga inventaris.</span></li>
             <li><span class="cap">02</span><span>Tim Development merancang dan mengembangkan sistem sesuai kebutuhan setiap divisi.</span></li>
             <li><span class="cap">03</span><span>Tim Support menangani kendala teknis dan operasional harian, termasuk pengelolaan barang consumable dan data mitra bisnis.</span></li>
           </ul>
         </div>
 
-        <div class="pillars reveal" id="features">
-          <div class="sec-head">
+        <div class="pillars" id="features">
+          <div class="sec-head reveal">
             <div>
               <h3 class="sec-title">Fitur Utama</h3>
             </div>
             <p class="sec-lead">Tiga pilar yang menjadi fondasi kerja ICT Pralon dalam mendukung seluruh divisi perusahaan.</p>
           </div>
 
-          <div class="cells">
+          <div class="cells stagger">
             <article class="cell">
               <svg class="icon"><use href="#i-code" /></svg>
               <h3>Development</h3>
@@ -174,7 +202,7 @@ security_headers();
             <p>Setiap sistem yang kami bangun saling terhubung, sehingga data dan proses kerja tidak tercecer di berbagai tempat terpisah.</p>
           </div>
 
-          <div class="split-body cells cells--2 reveal" style="--d:.1s">
+          <div class="split-body cells cells--2 stagger">
             <article class="cell">
               <svg class="icon"><use href="#i-link" /></svg>
               <h3>Terintegrasi</h3>
@@ -208,7 +236,7 @@ security_headers();
             <h2 class="sec-title">Pertanyaan yang sering diajukan</h2>
           </div>
 
-          <div class="split-body faq reveal" style="--d:.1s">
+          <div class="split-body faq stagger">
             <details open>
               <summary><span class="cap">01</span>Bagaimana cara melaporkan kendala IT?<i class="faq-mark" aria-hidden="true"></i></summary>
               <p>Laporkan melalui Work Order di ict.pralon.com/work-order. Tim Support akan menindaklanjuti tiket sesuai antrean.</p>
@@ -248,8 +276,8 @@ security_headers();
           <p class="sec-lead">Testimoni dari karyawan Pralon yang menggunakan sistem ICT sehari-hari.</p>
         </div>
 
-        <div class="quotes">
-          <figure class="quote card reveal">
+        <div class="quotes stagger">
+          <figure class="quote card">
             <blockquote>Sejak ada Work Order, laporan kendala IT jadi jelas statusnya. Nggak perlu lagi chat sana-sini nunggu dibalas.</blockquote>
             <figcaption>
               <span class="quote-avatar" aria-hidden="true">BS</span>
@@ -257,7 +285,7 @@ security_headers();
             </figcaption>
           </figure>
 
-          <figure class="quote card reveal" style="--d:.06s">
+          <figure class="quote card">
             <blockquote>Minta ATK sekarang tinggal buka IMS, prosesnya jauh lebih rapi dibanding dulu pakai form manual.</blockquote>
             <figcaption>
               <span class="quote-avatar" aria-hidden="true">RW</span>
@@ -265,7 +293,7 @@ security_headers();
             </figcaption>
           </figure>
 
-          <figure class="quote card reveal" style="--d:.12s">
+          <figure class="quote card">
             <blockquote>Partner Management memudahkan kami mengecek data vendor tanpa harus tanya ke banyak divisi.</blockquote>
             <figcaption>
               <span class="quote-avatar" aria-hidden="true">AP</span>
@@ -273,7 +301,7 @@ security_headers();
             </figcaption>
           </figure>
 
-          <figure class="quote card reveal">
+          <figure class="quote card">
             <blockquote>Bagspace sangat membantu koordinasi proyek lintas tim, sekalian dipakai untuk meeting online.</blockquote>
             <figcaption>
               <span class="quote-avatar" aria-hidden="true">MP</span>
@@ -281,7 +309,7 @@ security_headers();
             </figcaption>
           </figure>
 
-          <figure class="quote card reveal" style="--d:.06s">
+          <figure class="quote card">
             <blockquote>Snouty lumayan membantu buat cek hal-hal teknis dengan cepat tanpa harus nunggu balasan tim IT.</blockquote>
             <figcaption>
               <span class="quote-avatar" aria-hidden="true">YH</span>
@@ -300,7 +328,7 @@ security_headers();
             <h2 class="sec-title">Hubungi ICT</h2>
             <p>Butuh bantuan? Berikut cara menghubungi tim ICT Pralon.</p>
 
-            <dl class="info">
+            <dl class="info stagger">
               <div><dt class="cap">Lokasi</dt><dd>Kantor Pusat PT Pralon</dd></div>
               <div><dt class="cap">Ekstensi ICT</dt><dd>Ext. 123</dd></div>
               <div><dt class="cap">Email</dt><dd><a href="mailto:ict@pralon.co.id">ict@pralon.co.id</a></dd></div>

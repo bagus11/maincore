@@ -24,7 +24,7 @@ cms_head('Masuk');
     <div class="wrap hero-main">
       <div class="hero-copy">
         <p class="cap">Departemen ICT · PT Pralon</p>
-        <p class="hero-word" aria-hidden="true">CMS Portal <span>ICT Pralon</span></p>
+        <p class="hero-word" aria-hidden="true"><span class="line"><span>CMS Portal</span></span><span class="line"><span class="accent">ICT Pralon</span></span></p>
       </div>
 
       <div class="login-panel">

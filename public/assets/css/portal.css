@@ -43,6 +43,9 @@
   --r: 12px;
   --r-sm: 8px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Where the page's line runs: the left edge of the content column. */
+  --rail: max(var(--pad), calc((100% - 1296px) / 2));
   --pad: 72px;
   --header-h: 64px;
 }
@@ -302,8 +305,8 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
   animation: fade-in 1.8s ease .3s both;
 }
 
-.hero-net .trace { fill: none; stroke: var(--trace); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.hero-net .node { fill: var(--bg); stroke: var(--acc); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.hero-net .trace { fill: none; stroke: var(--trace); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s var(--ease-expo) calc(.2s + var(--i, 0) * .15s) forwards; }
+.hero-net .node { fill: var(--bg); stroke: var(--acc); stroke-width: 1.5; animation: fade-in .8s ease 1.4s both; }
 .hero-net .packet { fill: var(--acc-text); filter: drop-shadow(0 0 5px var(--acc)); }
 
 .hero-glow {
@@ -328,11 +331,11 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 }
 
 .hero-copy { grid-column: 1 / span 8; display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
-.hero-copy > * { animation: rise .7s var(--ease-out) both; }
-.hero-copy > .hero-word { animation-delay: .1s; }
-.hero-copy > .hero-lead { animation-delay: .2s; }
-.hero-copy > .hero-cta { animation-delay: .3s; }
-.hero-copy > .status { animation-delay: .4s; }
+.hero-copy > * { animation: rise .9s var(--ease-expo) both; }
+.hero-copy > .hero-word { animation: none; }
+.hero-copy > .hero-lead { animation-delay: .35s; }
+.hero-copy > .hero-cta { animation-delay: .45s; }
+.hero-copy > .status { animation-delay: .55s; }
 
 .hero-word {
   font-size: clamp(46px, 6vw, 88px);
@@ -342,7 +345,11 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
   text-wrap: balance;
 }
 
-.hero-word span { display: block; color: var(--acc-text); }
+/* Each line of the headline rises out of its own slot. */
+.hero-word .line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+.hero-word .line > span { display: block; animation: line-up 1.1s var(--ease-expo) both; }
+.hero-word .line + .line > span { animation-delay: .12s; }
+.hero-word .accent { color: var(--acc-text); }
 .hero-lead { max-width: 540px; font-size: 18px; line-height: 29px; color: var(--side-text); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 
@@ -374,41 +381,50 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 .sec-title span { color: var(--acc-text); }
 .sec-lead { max-width: 400px; font-size: 15px; line-height: 23px; color: var(--muted); }
 
-/* Systems: a directory, one line per system. The whole line is the link. */
-.sys-list { border-top: 1px solid var(--rule-2); }
-.sys-list li { border-bottom: 1px solid var(--rule); }
+/* Systems: a map. ICT is the hub in the middle, every system is a node joined to it by a line.
+   Pointing at a node shows that system in the hub. */
+.net { position: relative; height: 640px; margin: 8px 0 24px; }
+.net-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.net-line { stroke: var(--rule-2); stroke-width: 1; transition: stroke .35s; }
+.net-line.is-active { stroke: var(--acc); stroke-width: 1.6; filter: drop-shadow(0 0 6px var(--acc)); }
 
-.sys {
-  position: relative;
-  padding: 28px 20px 28px 0;
+.net-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(400px, 36%);
+  translate: -50% -50%;
   display: grid;
-  grid-template-columns: 56px 44px minmax(0, 1.05fr) minmax(0, 1.5fr) 190px;
-  align-items: center;
-  column-gap: 20px;
-  transition: padding .35s var(--ease-out);
+  border: 1px solid var(--rule-2);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--bg) 70%, transparent), 0 30px 80px -30px var(--acc), var(--shadow);
 }
 
-/* On hover a wash runs in from the left and the line steps aside for it. */
-.sys::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--acc-soft), transparent 70%); opacity: 0; transition: opacity .3s; }
-.sys::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--acc); transform: scaleY(0); transform-origin: top; transition: transform .35s var(--ease-out); }
-.sys > * { position: relative; }
-.sys:hover, .sys:focus-visible { padding-left: 20px; padding-right: 0; }
-.sys:hover::before, .sys:focus-visible::before { opacity: 1; }
-.sys:hover::after, .sys:focus-visible::after { transform: none; }
+.net-info { grid-area: 1 / 1; padding: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity .3s, transform .45s var(--ease-expo), visibility 0s .3s; }
+.net-info.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .45s .1s, transform .6s var(--ease-expo) .1s; }
+.net-info-icon { width: 48px; height: 48px; margin-bottom: 10px; display: grid; place-items: center; border-radius: 14px; background: var(--acc-fill); color: var(--on-acc); }
+.net-info-icon .icon { width: 22px; height: 22px; }
+.net-info h3 { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -.025em; }
+.net-info small { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--acc-text); overflow-wrap: anywhere; }
+.net-info p { margin-top: 8px; font-size: 14.5px; line-height: 23px; color: var(--muted); }
+.net-info .btn { margin-top: 16px; height: 40px; }
 
-.sys-num { font-family: var(--font-mono); font-size: 13px; color: var(--faint); transition: color .2s; }
-.sys-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--rule-2); color: var(--side-text); transition: background .3s, border-color .3s, color .3s; }
-.sys-icon .icon { width: 20px; height: 20px; }
-.sys-name { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.sys-name b { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; font-weight: 600; letter-spacing: -.025em; transition: color .2s; }
-.sys-name small { font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: var(--faint); overflow-wrap: anywhere; }
-.sys-desc { font-size: 15px; line-height: 23px; color: var(--muted); }
-.sys-go { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 13px; font-weight: 500; color: var(--side-text); white-space: nowrap; transition: color .2s; }
-.sys-go .icon { box-sizing: content-box; width: 16px; height: 16px; padding: 11px; border-radius: 50%; border: 1px solid var(--rule-2); transition: background .3s, border-color .3s, color .3s, transform .3s var(--ease-out); }
+.net-nodes li { position: absolute; left: var(--x); top: var(--y); translate: -50% -27px; }
+.net-node { width: 168px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--side-text); }
+.net-dot { width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid var(--rule-2); border-radius: 50%; background: var(--card); transition: border-color .3s, background .3s, color .3s, box-shadow .3s, scale .35s var(--ease-expo); }
+.net-dot .icon { width: 22px; height: 22px; }
+.net-node b { max-width: 100%; font-size: 14px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .3s; }
+.net-node.is-active { color: var(--text); }
+.net-node.is-active .net-dot { border-color: var(--acc); background: var(--acc-fill); color: var(--on-acc); box-shadow: 0 0 0 6px var(--acc-soft), 0 0 30px var(--acc); scale: 1.08; }
 
-.sys:hover .sys-num, .sys:hover .sys-name b, .sys:hover .sys-go { color: var(--acc-text); }
-.sys:hover .sys-icon { border-color: var(--acc); color: var(--acc-text); background: var(--acc-soft); }
-.sys:hover .sys-go .icon { background: var(--acc-fill); border-color: var(--acc-fill); color: var(--on-acc); transform: rotate(45deg); }
+/* Arriving: the lines run out from the hub, then the nodes appear at their ends. */
+.js .net .net-hub { opacity: 0; scale: .92; transition: opacity .8s var(--ease-expo), scale .9s var(--ease-expo); }
+.js .net .net-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--ease-expo) calc(.25s + var(--i) * .07s), stroke .35s; }
+.js .net .net-nodes li { opacity: 0; scale: .6; transition: opacity .6s ease calc(.7s + var(--i) * .07s), scale .7s var(--ease-expo) calc(.7s + var(--i) * .07s); }
+.js .net.is-in .net-hub { opacity: 1; scale: 1; }
+.js .net.is-in .net-line { stroke-dashoffset: 0; }
+.js .net.is-in .net-nodes li { opacity: 1; scale: 1; }
 
 /* The same tile inside the CMS list. */
 .system-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; background: var(--acc-soft); color: var(--acc-text); }
@@ -562,8 +578,16 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
 .to-top .icon { width: 14px; height: 14px; transform: rotate(-90deg); }
 
 /* Sections settle into place as they are scrolled to. Only when scripts run. */
-.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease-out), transform .7s var(--ease-out); transition-delay: var(--d, 0s); }
+.js .reveal { opacity: 0; transform: translateY(36px); transition: opacity 1s var(--ease-expo), transform 1.1s var(--ease-expo); transition-delay: var(--d, 0s); }
 .js .reveal.is-in { opacity: 1; transform: none; }
+
+/* A heading wipes in from its baseline. */
+.js .reveal .sec-title { clip-path: inset(0 0 100% 0); transform: translateY(.45em); transition: clip-path 1.1s var(--ease-expo) .08s, transform 1.1s var(--ease-expo) .08s; }
+.js .reveal.is-in .sec-title { clip-path: inset(-10% 0 -20% 0); transform: none; }
+
+/* Children of a group arrive one after another. */
+.js .stagger > * { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease-expo), transform 1s var(--ease-expo); transition-delay: calc(var(--i, 0) * 80ms); }
+.js .stagger.is-in > * { opacity: 1; transform: none; }
 
 @keyframes lamp { 50% { box-shadow: 0 0 0 5px transparent; } }
 
@@ -576,7 +600,9 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
 }
 
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes line-up { from { transform: translateY(110%); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
 
 @media (max-width: 1279px) {
   :root { --pad: 40px; }
@@ -621,10 +647,16 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
 
   .section { padding: 72px 0; }
   .sec-head { margin-bottom: 32px; }
-  .sys { grid-template-columns: 36px 44px minmax(0, 1fr) auto; row-gap: 10px; padding: 22px 12px 22px 0; }
-  .sys-desc { grid-column: 3 / -1; grid-row: 2; }
-  .sys-go { grid-column: 4; grid-row: 1; }
-  .sys-go > span { display: none; }
+  /* No room for a map: the hub on top, the systems as a grid of buttons under it. */
+  .net { height: auto; display: flex; flex-direction: column; gap: 16px; }
+  .net-lines { display: none; }
+  .net-hub { position: static; width: auto; translate: none; box-shadow: var(--shadow); }
+  .net-nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .net-nodes li { position: static; translate: none; }
+  .net-node { width: auto; height: 100%; padding: 14px 10px; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); }
+  .net-node.is-active { border-color: var(--acc); }
+  .net-node.is-active .net-dot { box-shadow: none; scale: 1; }
+  .net-dot { width: 44px; height: 44px; }
   .split { display: flex; flex-direction: column; align-items: stretch; }
   .cells { --cells: 1; }
   .cell + .cell { border-left: none; border-top: 1px solid var(--rule); }
@@ -640,13 +672,9 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
   .header-actions .btn span { display: none; }
   .header-actions .btn { width: 36px; padding: 0; justify-content: center; }
   .hero-cta .btn { flex: 1; gap: 12px; }
-  .sys { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; padding-right: 0; }
-  .sys:hover, .sys:focus-visible { padding-left: 12px; }
-  .sys-num { display: none; }
-  .sys-icon { width: 40px; height: 40px; }
-  .sys-desc { grid-column: 2 / -1; }
-  .sys-go { grid-column: 3; }
-  .sys-go .icon { padding: 8px; }
+  .net-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .net-info { padding: 22px; }
+  .net-info h3 { font-size: 22px; line-height: 28px; }
   .quote, .quote:nth-child(n + 4), .quote:last-child { grid-column: 1 / -1; }
   .checks li, .faq summary { grid-template-columns: 36px minmax(0, 1fr) 20px; }
   .checks li { grid-template-columns: 36px minmax(0, 1fr); }
@@ -664,18 +692,44 @@ textarea.input { height: auto; min-height: 132px; padding: 12px 14px; line-heigh
 .foot-link { color: var(--muted); transition: color .2s; }
 .foot-link:hover { color: var(--acc-text); }
 
-/* Depth while scrolling. The script writes --hp (how far the hero has been scrolled past, 0 to 1)
-   and moves headings and bodies at different speeds; without the script nothing here applies. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  /* The hero stays where it is and the first section slides up over it. */
-  .js .hero { position: sticky; top: var(--header-h); z-index: 0; }
-  .js .hero + .section { box-shadow: 0 -40px 80px -40px rgba(0, 0, 0, .55); }
+/* Reading progress along the top edge. */
+.scroll-bar { position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: 2px; background: var(--acc); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+
+/* The line that runs down the page. It leaves the hero, passes every section, and each section
+   hangs from it by a node beside its heading. */
+@media (min-width: 1024px) {
+  .hero::after { content: ""; position: absolute; left: var(--rail); bottom: 0; z-index: 1; width: 1px; height: 120px; background: linear-gradient(transparent, var(--rule-2)); }
+  .section > .wrap { position: relative; padding-left: 72px; }
+
+  /* The line itself, and the part of it already passed. */
+  .section::before { content: ""; position: absolute; left: var(--rail); top: -1px; bottom: 0; width: 1px; background: linear-gradient(var(--acc), var(--acc)) top / 100% 0% no-repeat var(--rule-2); }
+  .section.is-on::before { background-size: 100% 100%; transition: background-size 1.2s var(--ease-out); }
+
+  /* The node, and the branch from it to the heading. */
+  .section::after { content: ""; position: absolute; left: calc(var(--rail) - 5px); top: 121px; width: 11px; height: 11px; border: 1.5px solid var(--rule-2); border-radius: 3px; background: var(--bg); transition: border-color .4s, background .4s, box-shadow .4s; }
+  .section--tint::after { background: var(--side); }
+  .section.is-on::after { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px var(--acc-soft), 0 0 18px var(--acc); }
+  .section > .wrap::before { content: ""; position: absolute; left: 6px; top: 22px; width: 48px; height: 1px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease-expo) .15s; }
+  .section.is-on > .wrap::before { transform: none; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .js .hero-copy { translate: 0 calc(var(--hp, 0) * -70px); opacity: calc(1 - var(--hp, 0) * 1.5); }
-  .js .hero-grid { translate: 0 calc(var(--hp, 0) * 60px); }
-  .js .hero-net { translate: 0 calc(var(--hp, 0) * 140px); scale: calc(1 + var(--hp, 0) * .08); }
-  .js .hero-glow { translate: 0 calc(var(--hp, 0) * 220px); }
-  .js [data-depth] { will-change: translate; }
+/* Motion tied to the scroll position itself, where the browser can do it without script. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-bar { animation: bar linear both; animation-timeline: scroll(root); }
+
+    /* Leaving the hero: the text lifts away while the backdrop sinks behind it. */
+    .hero-main { animation: hero-out linear both; animation-timeline: view(); animation-range: exit 0% exit 85%; }
+    .hero-bg { animation: backdrop-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+
+    @media (min-width: 1024px) {
+      /* The passed part of the line follows the scroll exactly instead of filling in one go. */
+      .section::before, .section.is-on::before { transition: none; animation: line-fill linear both; animation-timeline: view(); animation-range: cover 45vh cover calc(100% - 55vh); }
+    }
+  }
 }
+
+@keyframes bar { to { transform: scaleX(1); } }
+@keyframes hero-out { to { opacity: 0; transform: translateY(-90px) scale(.97); } }
+@keyframes backdrop-out { to { opacity: .25; transform: translateY(22%) scale(1.06); } }
+@keyframes line-fill { from { background-size: 100% 0%; } to { background-size: 100% 100%; } }

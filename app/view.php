@@ -100,7 +100,7 @@ function hero_backdrop(): string
 
     $html = '<div class="hero-bg" aria-hidden="true">' . "\n        " . '<div class="hero-glow"></div>' . "\n        " . '<div class="hero-grid"></div>'
         . "\n        " . '<svg class="hero-net" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">';
-    foreach ($traces as $d) $html .= "\n          " . '<path class="trace" d="' . $d . '" />';
+    foreach ($traces as $d) $html .= "\n          " . '<path class="trace" pathLength="1" style="--i:' . array_search($d, $traces) . '" d="' . $d . '" />';
     foreach ($nodes as [$x, $y]) $html .= "\n          " . '<rect class="node" x="' . ($x - 4) . '" y="' . ($y - 4) . '" width="8" height="8" rx="2" />';
     foreach ($traces as $i => $d) {
         $html .= "\n          " . '<circle class="packet" r="2.5"><animateMotion dur="' . (9 + $i * 2) . 's" begin="' . ($i * 1.7) . 's" repeatCount="indefinite" path="' . $d . '" /></circle>';
